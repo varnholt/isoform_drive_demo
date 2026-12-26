@@ -1,0 +1,1211 @@
+{
+ "format": "isoform-scene",
+ "version": 1,
+ "next_id": 109,
+ "objects": [
+  {
+   "id": 74,
+   "kind": "group",
+   "name": "Interior",
+   "visible": true,
+   "modifiers": [],
+   "operation": {
+    "enabled": true,
+    "type": "union",
+    "values": {}
+   },
+   "transform": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "rotation_degrees": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     1,
+     1,
+     1
+    ]
+   },
+   "children": [
+    {
+     "id": 66,
+     "kind": "group",
+     "name": "Steering wheel",
+     "visible": true,
+     "modifiers": [],
+     "operation": {
+      "enabled": true,
+      "type": "union",
+      "values": {}
+     },
+     "transform": {
+      "position": [
+       370,
+       -400,
+       800
+      ],
+      "rotation_degrees": [
+       -69,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "children": [
+      {
+       "id": 64,
+       "kind": "shape",
+       "name": "Rim",
+       "visible": true,
+       "modifiers": [],
+       "operation": {
+        "enabled": true,
+        "type": "union",
+        "values": {}
+       },
+       "transform": {
+        "position": [
+         0,
+         0,
+         0
+        ],
+        "rotation_degrees": [
+         0,
+         0,
+         0
+        ],
+        "scale": [
+         1,
+         1,
+         1
+        ]
+       },
+       "shape": {
+        "enabled": true,
+        "type": "torus",
+        "values": {
+         "radius1": 165.0,
+         "radius2": 16.0
+        }
+       },
+       "material": [
+        {
+         "amount": 1.0,
+         "invert_mask": false,
+         "space": "object",
+         "look": {
+          "enabled": true,
+          "type": "basic",
+          "values": {
+           "color": [
+            0.014,
+            0.014,
+            0.014
+           ],
+           "roughness": 0.45,
+           "metallic": 0.0
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": 65,
+       "kind": "shape",
+       "name": "Spokes",
+       "visible": true,
+       "modifiers": [],
+       "operation": {
+        "enabled": true,
+        "type": "union",
+        "values": {}
+       },
+       "transform": {
+        "position": [
+         0,
+         0,
+         -12
+        ],
+        "rotation_degrees": [
+         0,
+         0,
+         0
+        ],
+        "scale": [
+         1,
+         1,
+         1
+        ]
+       },
+       "shape": {
+        "enabled": true,
+        "type": "chamfer_box",
+        "values": {
+         "box_length": 44.0,
+         "width": 320.0,
+         "height": 24.0,
+         "fillet": 6.0
+        }
+       },
+       "material": [
+        {
+         "amount": 1.0,
+         "invert_mask": false,
+         "space": "object",
+         "look": {
+          "enabled": true,
+          "type": "basic",
+          "values": {
+           "color": [
+            0.014,
+            0.014,
+            0.014
+           ],
+           "roughness": 0.45,
+           "metallic": 0.0
+          }
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": 73,
+     "kind": "group",
+     "name": "Seats",
+     "visible": true,
+     "modifiers": [
+      {
+       "enabled": true,
+       "type": "mirror",
+       "values": {
+        "mirror_x": true,
+        "mirror_y": false,
+        "mirror_z": false
+       }
+      }
+     ],
+     "operation": {
+      "enabled": true,
+      "type": "union",
+      "values": {}
+     },
+     "transform": {
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "rotation_degrees": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "children": [
+      {
+       "id": 67,
+       "kind": "shape",
+       "name": "Cushion",
+       "visible": true,
+       "modifiers": [],
+       "operation": {
+        "enabled": true,
+        "type": "union",
+        "values": {}
+       },
+       "transform": {
+        "position": [
+         370,
+         120,
+         385
+        ],
+        "rotation_degrees": [
+         0,
+         0,
+         0
+        ],
+        "scale": [
+         1,
+         1,
+         1
+        ]
+       },
+       "shape": {
+        "enabled": true,
+        "type": "chamfer_box",
+        "values": {
+         "box_length": 600.0,
+         "width": 500.0,
+         "height": 170.0,
+         "fillet": 40.0
+        }
+       },
+       "material": [
+        {
+         "amount": 1.0,
+         "invert_mask": false,
+         "space": "object",
+         "look": {
+          "enabled": true,
+          "type": "basic",
+          "values": {
+           "color": [
+            0.045,
+            0.045,
+            0.05
+           ],
+           "roughness": 0.77,
+           "metallic": 0.0
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": 68,
+       "kind": "shape",
+       "name": "Cushion stripe",
+       "visible": true,
+       "modifiers": [],
+       "operation": {
+        "enabled": true,
+        "type": "union",
+        "values": {}
+       },
+       "transform": {
+        "position": [
+         370,
+         120,
+         545
+        ],
+        "rotation_degrees": [
+         0,
+         0,
+         0
+        ],
+        "scale": [
+         1,
+         1,
+         1
+        ]
+       },
+       "shape": {
+        "enabled": true,
+        "type": "chamfer_box",
+        "values": {
+         "box_length": 560.0,
+         "width": 230.0,
+         "height": 20.0,
+         "fillet": 8.0
+        }
+       },
+       "material": [
+        {
+         "amount": 1.0,
+         "invert_mask": false,
+         "space": "object",
+         "look": {
+          "enabled": true,
+          "type": "basic",
+          "values": {
+           "color": [
+            0.55,
+            0.13,
+            0.015
+           ],
+           "roughness": 0.7,
+           "metallic": 0.0
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": 69,
+       "kind": "shape",
+       "name": "Backrest",
+       "visible": true,
+       "modifiers": [],
+       "operation": {
+        "enabled": true,
+        "type": "union",
+        "values": {}
+       },
+       "transform": {
+        "position": [
+         370,
+         330,
+         430
+        ],
+        "rotation_degrees": [
+         -17.7,
+         0,
+         0
+        ],
+        "scale": [
+         1,
+         1,
+         1
+        ]
+       },
+       "shape": {
+        "enabled": true,
+        "type": "chamfer_box",
+        "values": {
+         "box_length": 130.0,
+         "width": 480.0,
+         "height": 740.0,
+         "fillet": 45.0
+        }
+       },
+       "material": [
+        {
+         "amount": 1.0,
+         "invert_mask": false,
+         "space": "object",
+         "look": {
+          "enabled": true,
+          "type": "basic",
+          "values": {
+           "color": [
+            0.045,
+            0.045,
+            0.05
+           ],
+           "roughness": 0.77,
+           "metallic": 0.0
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": 70,
+       "kind": "shape",
+       "name": "Backrest stripe",
+       "visible": true,
+       "modifiers": [],
+       "operation": {
+        "enabled": true,
+        "type": "union",
+        "values": {}
+       },
+       "transform": {
+        "position": [
+         370,
+         262,
+         470
+        ],
+        "rotation_degrees": [
+         -17.7,
+         0,
+         0
+        ],
+        "scale": [
+         1,
+         1,
+         1
+        ]
+       },
+       "shape": {
+        "enabled": true,
+        "type": "chamfer_box",
+        "values": {
+         "box_length": 20.0,
+         "width": 230.0,
+         "height": 660.0,
+         "fillet": 8.0
+        }
+       },
+       "material": [
+        {
+         "amount": 1.0,
+         "invert_mask": false,
+         "space": "object",
+         "look": {
+          "enabled": true,
+          "type": "basic",
+          "values": {
+           "color": [
+            0.55,
+            0.13,
+            0.015
+           ],
+           "roughness": 0.7,
+           "metallic": 0.0
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": 71,
+       "kind": "shape",
+       "name": "Left bolster",
+       "visible": true,
+       "modifiers": [],
+       "operation": {
+        "enabled": true,
+        "type": "union",
+        "values": {}
+       },
+       "transform": {
+        "position": [
+         170,
+         300,
+         430
+        ],
+        "rotation_degrees": [
+         -17.7,
+         0,
+         0
+        ],
+        "scale": [
+         1,
+         1,
+         1
+        ]
+       },
+       "shape": {
+        "enabled": true,
+        "type": "chamfer_box",
+        "values": {
+         "box_length": 190.0,
+         "width": 70.0,
+         "height": 480.0,
+         "fillet": 30.0
+        }
+       },
+       "material": [
+        {
+         "amount": 1.0,
+         "invert_mask": false,
+         "space": "object",
+         "look": {
+          "enabled": true,
+          "type": "basic",
+          "values": {
+           "color": [
+            0.045,
+            0.045,
+            0.05
+           ],
+           "roughness": 0.77,
+           "metallic": 0.0
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": 72,
+       "kind": "shape",
+       "name": "Right bolster",
+       "visible": true,
+       "modifiers": [],
+       "operation": {
+        "enabled": true,
+        "type": "union",
+        "values": {}
+       },
+       "transform": {
+        "position": [
+         570,
+         300,
+         430
+        ],
+        "rotation_degrees": [
+         -17.7,
+         0,
+         0
+        ],
+        "scale": [
+         1,
+         1,
+         1
+        ]
+       },
+       "shape": {
+        "enabled": true,
+        "type": "chamfer_box",
+        "values": {
+         "box_length": 190.0,
+         "width": 70.0,
+         "height": 480.0,
+         "fillet": 30.0
+        }
+       },
+       "material": [
+        {
+         "amount": 1.0,
+         "invert_mask": false,
+         "space": "object",
+         "look": {
+          "enabled": true,
+          "type": "basic",
+          "values": {
+           "color": [
+            0.045,
+            0.045,
+            0.05
+           ],
+           "roughness": 0.77,
+           "metallic": 0.0
+          }
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": 108,
+     "kind": "group",
+     "name": "Driver",
+     "visible": true,
+     "modifiers": [],
+     "operation": {
+      "enabled": true,
+      "type": "union",
+      "values": {}
+     },
+     "transform": {
+      "position": [
+       370,
+       0,
+       0
+      ],
+      "rotation_degrees": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "children": [
+      {
+       "id": 103,
+       "kind": "shape",
+       "name": "Helmet",
+       "visible": true,
+       "modifiers": [],
+       "operation": {
+        "enabled": true,
+        "type": "union",
+        "values": {}
+       },
+       "transform": {
+        "position": [
+         0,
+         330.0,
+         1055.0
+        ],
+        "rotation_degrees": [
+         0,
+         0,
+         0
+        ],
+        "scale": [
+         1,
+         1,
+         1
+        ]
+       },
+       "shape": {
+        "enabled": true,
+        "type": "ellipsoid",
+        "values": {
+         "radii": [
+          122.0,
+          145.0,
+          132.0
+         ]
+        }
+       },
+       "material": [
+        {
+         "amount": 1.0,
+         "invert_mask": false,
+         "space": "object",
+         "look": {
+          "enabled": true,
+          "type": "basic",
+          "values": {
+           "color": [
+            0.014,
+            0.014,
+            0.014
+           ],
+           "roughness": 0.22,
+           "metallic": 0.0
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": 104,
+       "kind": "shape",
+       "name": "Chin guard",
+       "visible": true,
+       "modifiers": [],
+       "operation": {
+        "enabled": true,
+        "type": "union",
+        "values": {}
+       },
+       "transform": {
+        "position": [
+         0,
+         285.0,
+         1000.0
+        ],
+        "rotation_degrees": [
+         0,
+         0,
+         0
+        ],
+        "scale": [
+         1,
+         1,
+         1
+        ]
+       },
+       "shape": {
+        "enabled": true,
+        "type": "ellipsoid",
+        "values": {
+         "radii": [
+          92.0,
+          112.0,
+          60.0
+         ]
+        }
+       },
+       "material": [
+        {
+         "amount": 1.0,
+         "invert_mask": false,
+         "space": "object",
+         "look": {
+          "enabled": true,
+          "type": "basic",
+          "values": {
+           "color": [
+            0.014,
+            0.014,
+            0.014
+           ],
+           "roughness": 0.22,
+           "metallic": 0.0
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": 105,
+       "kind": "shape",
+       "name": "Visor",
+       "visible": true,
+       "modifiers": [],
+       "operation": {
+        "enabled": true,
+        "type": "union",
+        "values": {}
+       },
+       "transform": {
+        "position": [
+         0,
+         322.0,
+         1075.0
+        ],
+        "rotation_degrees": [
+         0,
+         0,
+         0
+        ],
+        "scale": [
+         1,
+         1,
+         1
+        ]
+       },
+       "shape": {
+        "enabled": true,
+        "type": "ellipsoid",
+        "values": {
+         "radii": [
+          123.5,
+          145.5,
+          48.0
+         ]
+        }
+       },
+       "material": [
+        {
+         "amount": 1.0,
+         "invert_mask": false,
+         "space": "object",
+         "look": {
+          "enabled": true,
+          "type": "basic",
+          "values": {
+           "color": [
+            0.01,
+            0.012,
+            0.014
+           ],
+           "roughness": 0.02,
+           "metallic": 0.0
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": 106,
+       "kind": "shape",
+       "name": "Shoulders",
+       "visible": true,
+       "modifiers": [],
+       "operation": {
+        "enabled": true,
+        "type": "union",
+        "values": {}
+       },
+       "transform": {
+        "position": [
+         0,
+         360.0,
+         895.0
+        ],
+        "rotation_degrees": [
+         0,
+         0,
+         0
+        ],
+        "scale": [
+         1,
+         1,
+         1
+        ]
+       },
+       "shape": {
+        "enabled": true,
+        "type": "ellipsoid",
+        "values": {
+         "radii": [
+          235.0,
+          85.0,
+          70.0
+         ]
+        }
+       },
+       "material": [
+        {
+         "amount": 1.0,
+         "invert_mask": false,
+         "space": "object",
+         "look": {
+          "enabled": true,
+          "type": "basic",
+          "values": {
+           "color": [
+            0.045,
+            0.045,
+            0.05
+           ],
+           "roughness": 0.77,
+           "metallic": 0.0
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": 107,
+       "kind": "shape",
+       "name": "Chest",
+       "visible": true,
+       "modifiers": [],
+       "operation": {
+        "enabled": true,
+        "type": "union",
+        "values": {}
+       },
+       "transform": {
+        "position": [
+         0,
+         350.0,
+         750.0
+        ],
+        "rotation_degrees": [
+         0,
+         0,
+         0
+        ],
+        "scale": [
+         1,
+         1,
+         1
+        ]
+       },
+       "shape": {
+        "enabled": true,
+        "type": "ellipsoid",
+        "values": {
+         "radii": [
+          190.0,
+          130.0,
+          240.0
+         ]
+        }
+       },
+       "material": [
+        {
+         "amount": 1.0,
+         "invert_mask": false,
+         "space": "object",
+         "look": {
+          "enabled": true,
+          "type": "basic",
+          "values": {
+           "color": [
+            0.045,
+            0.045,
+            0.05
+           ],
+           "roughness": 0.77,
+           "metallic": 0.0
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": 102,
+       "kind": "group",
+       "name": "Arms",
+       "visible": true,
+       "modifiers": [
+        {
+         "enabled": true,
+         "type": "mirror",
+         "values": {
+          "mirror_x": true,
+          "mirror_y": false,
+          "mirror_z": false
+         }
+        }
+       ],
+       "operation": {
+        "enabled": true,
+        "type": "union",
+        "values": {}
+       },
+       "transform": {
+        "position": [
+         0,
+         0,
+         0
+        ],
+        "rotation_degrees": [
+         0,
+         0,
+         0
+        ],
+        "scale": [
+         1,
+         1,
+         1
+        ]
+       },
+       "children": [
+        {
+         "id": 99,
+         "kind": "shape",
+         "name": "Upper arm",
+         "visible": true,
+         "modifiers": [],
+         "operation": {
+          "enabled": true,
+          "type": "union",
+          "values": {}
+         },
+         "transform": {
+          "position": [
+           203.47,
+           382.42,
+           909.36
+          ],
+          "rotation_degrees": [
+           124.38,
+           0,
+           8.75
+          ],
+          "scale": [
+           1,
+           1,
+           1
+          ]
+         },
+         "shape": {
+          "enabled": true,
+          "type": "capsule",
+          "values": {
+           "radius": 52.0,
+           "height": 422.75
+          }
+         },
+         "material": [
+          {
+           "amount": 1.0,
+           "invert_mask": false,
+           "space": "object",
+           "look": {
+            "enabled": true,
+            "type": "basic",
+            "values": {
+             "color": [
+              0.045,
+              0.045,
+              0.05
+             ],
+             "roughness": 0.77,
+             "metallic": 0.0
+            }
+           }
+          }
+         ]
+        },
+        {
+         "id": 100,
+         "kind": "shape",
+         "name": "Forearm",
+         "visible": true,
+         "modifiers": [],
+         "operation": {
+          "enabled": true,
+          "type": "union",
+          "values": {}
+         },
+         "transform": {
+          "position": [
+           259.12,
+           119.35,
+           688.48
+          ],
+          "rotation_degrees": [
+           74.09,
+           0,
+           -13.05
+          ],
+          "scale": [
+           1,
+           1,
+           1
+          ]
+         },
+         "shape": {
+          "enabled": true,
+          "type": "capsule",
+          "values": {
+           "radius": 42.0,
+           "height": 521.64
+          }
+         },
+         "material": [
+          {
+           "amount": 1.0,
+           "invert_mask": false,
+           "space": "object",
+           "look": {
+            "enabled": true,
+            "type": "basic",
+            "values": {
+             "color": [
+              0.045,
+              0.045,
+              0.05
+             ],
+             "roughness": 0.77,
+             "metallic": 0.0
+            }
+           }
+          }
+         ]
+        },
+        {
+         "id": 101,
+         "kind": "shape",
+         "name": "Glove",
+         "visible": true,
+         "modifiers": [],
+         "operation": {
+          "enabled": true,
+          "type": "union",
+          "values": {}
+         },
+         "transform": {
+          "position": [
+           155.0,
+           -360.0,
+           825.0
+          ],
+          "rotation_degrees": [
+           0,
+           0,
+           0
+          ],
+          "scale": [
+           1,
+           1,
+           1
+          ]
+         },
+         "shape": {
+          "enabled": true,
+          "type": "ellipsoid",
+          "values": {
+           "radii": [
+            45.0,
+            50.0,
+            50.0
+           ]
+          }
+         },
+         "material": [
+          {
+           "amount": 1.0,
+           "invert_mask": false,
+           "space": "object",
+           "look": {
+            "enabled": true,
+            "type": "basic",
+            "values": {
+             "color": [
+              0.014,
+              0.014,
+              0.014
+             ],
+             "roughness": 0.22,
+             "metallic": 0.0
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "picture": {
+  "exposure": 1.8,
+  "vignette": 0.25,
+  "haze_color": [
+   0.045,
+   0.043,
+   0.038
+  ],
+  "haze_per_meter": 0.012,
+  "shutter": 0.0,
+  "flares": [
+   {
+    "position": [
+     710.0,
+     -1980.0,
+     740.0
+    ],
+    "color": [
+     0.8,
+     0.9,
+     1.1
+    ],
+    "strength": 0.22,
+    "direction": [
+     0,
+     -1,
+     0
+    ]
+   },
+   {
+    "position": [
+     -710.0,
+     -1980.0,
+     740.0
+    ],
+    "color": [
+     0.8,
+     0.9,
+     1.1
+    ],
+    "strength": 0.22,
+    "direction": [
+     0,
+     -1,
+     0
+    ]
+   },
+   {
+    "position": [
+     750.0,
+     2250.0,
+     825.0
+    ],
+    "color": [
+     1,
+     0.08,
+     0.03
+    ],
+    "strength": 0.06,
+    "direction": [
+     0,
+     1,
+     0
+    ]
+   },
+   {
+    "position": [
+     -750.0,
+     2250.0,
+     825.0
+    ],
+    "color": [
+     1,
+     0.08,
+     0.03
+    ],
+    "strength": 0.06,
+    "direction": [
+     0,
+     1,
+     0
+    ]
+   }
+  ]
+ }
+}

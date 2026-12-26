@@ -1,0 +1,550 @@
+bpm: 90
+rowsperbeat: 4
+score:
+  rowsperpattern: 16
+  length: 48
+  tracks:
+  - numvoices: 1
+    order: [0, 1, 0, 1, 0, 1, 0, 2, 0, 1, 0, 1, 0, 1, 0, 2, 0, 1, 0, 1, 0, 1, 0, 3, 0, 1, 0, 1, 0, 1, 0, 2, 0, 1, 0, 1, 0, 1, 0, 2, 0, 1, 0, 1, 0, 1, 0, 3]
+    patterns:
+    - [60, 1, 1, 1, 1, 1, 60, 1, 60, 1, 1, 1, 1, 1, 1, 1]
+    - [60, 1, 1, 1, 1, 1, 60, 1, 60, 1, 1, 60, 1, 1, 1, 1]
+    - [60, 1, 1, 1, 1, 1, 60, 1, 60, 1, 60, 1, 60, 1, 1, 1]
+    - [60, 1, 1, 1, 1, 1, 1, 1, 60, 1, 1, 1, 1, 1, 1, 1]
+  - numvoices: 1
+    order: [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 2]
+    patterns:
+    - [0, 0, 0, 0, 60, 1, 1, 0, 0, 0, 0, 0, 60, 1, 1, 0]
+    - [0, 0, 0, 0, 60, 1, 1, 0, 0, 0, 0, 60, 60, 1, 60, 1]
+    - [0, 0, 0, 0, 60, 1, 1, 0, 60, 1, 60, 1, 60, 60, 60, 60]
+  - numvoices: 1
+    order: [0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 3, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 3]
+    patterns:
+    - &id001 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    - [60, 1, 60, 1, 60, 1, 60, 1, 60, 1, 60, 1, 60, 1, 60, 1]
+    - [60, 1, 60, 60, 60, 1, 60, 60, 60, 1, 60, 60, 60, 1, 60, 60]
+    - [60, 1, 60, 1, 60, 1, 60, 1, 0, 0, 0, 0, 0, 0, 0, 0]
+  - numvoices: 1
+    order: [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0]
+    patterns:
+    - *id001
+    - [0, 0, 60, 1, 0, 0, 60, 1, 0, 0, 60, 1, 0, 0, 60, 1]
+  - numvoices: 1
+    order: [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 3]
+    patterns:
+    - [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    - [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 50, 1, 45, 1, 40, 1]
+    - [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 50, 1, 45, 45, 40, 1]
+    - [1, 1, 1, 1, 1, 1, 1, 1, 52, 1, 48, 1, 45, 43, 40, 38]
+  - numvoices: 1
+    order: [0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1]
+    patterns:
+    - [60, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    - [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+  - numvoices: 1
+    order: [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1]
+    patterns:
+    - *id001
+    - [60, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+  - numvoices: 1
+    order: [0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3, 4, 5, 6, 7]
+    patterns:
+    - [33, 1, 33, 33, 45, 1, 33, 1, 33, 1, 33, 33, 45, 1, 33, 33]
+    - [33, 1, 33, 33, 45, 1, 33, 1, 33, 1, 33, 33, 45, 1, 45, 33]
+    - [29, 1, 29, 29, 41, 1, 29, 1, 29, 1, 29, 29, 41, 1, 29, 29]
+    - [29, 1, 29, 29, 41, 1, 29, 1, 29, 1, 29, 29, 41, 1, 41, 29]
+    - [38, 1, 38, 38, 50, 1, 38, 1, 38, 1, 38, 38, 50, 1, 38, 38]
+    - [38, 1, 38, 38, 50, 1, 38, 1, 38, 1, 38, 38, 50, 1, 50, 38]
+    - [40, 1, 40, 40, 52, 1, 40, 1, 40, 1, 40, 40, 52, 1, 40, 40]
+    - [31, 1, 31, 31, 43, 1, 31, 1, 31, 1, 31, 31, 43, 1, 43, 31]
+  - numvoices: 1
+    order: [0, 0, 1, 1, 2, 2, 3, 4, 0, 0, 1, 1, 2, 2, 3, 4, 0, 0, 1, 1, 2, 2, 3, 4, 0, 0, 1, 1, 2, 2, 3, 4, 0, 0, 1, 1, 2, 2, 3, 4, 0, 0, 1, 1, 2, 2, 3, 4]
+    patterns:
+    - [69, 76, 81, 76, 83, 76, 81, 72, 69, 76, 81, 76, 83, 81, 76, 72]
+    - [69, 77, 81, 77, 84, 77, 81, 72, 69, 77, 81, 77, 84, 81, 77, 72]
+    - [69, 77, 81, 77, 84, 77, 81, 74, 69, 77, 81, 77, 84, 81, 77, 74]
+    - [67, 76, 79, 76, 83, 76, 79, 71, 67, 76, 79, 76, 83, 79, 76, 71]
+    - [67, 74, 79, 74, 86, 74, 79, 71, 67, 74, 79, 74, 86, 79, 74, 71]
+  - numvoices: 1
+    order: [0, 0, 0, 0, 1, 2, 3, 3, 1, 2, 1, 2, 1, 2, 3, 3, 1, 2, 1, 2, 1, 2, 3, 3, 0, 0, 0, 0, 1, 2, 3, 3, 1, 2, 1, 2, 1, 2, 3, 3, 1, 2, 1, 2, 1, 2, 3, 3]
+    patterns:
+    - *id001
+    - [57, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    - [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0]
+    - [55, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0]
+  - numvoices: 1
+    order: [0, 0, 0, 0, 1, 2, 3, 3, 1, 2, 1, 2, 1, 2, 3, 3, 1, 2, 1, 2, 1, 2, 3, 3, 0, 0, 0, 0, 1, 2, 3, 3, 1, 2, 1, 2, 1, 2, 3, 3, 1, 2, 1, 2, 1, 2, 3, 3]
+    patterns:
+    - *id001
+    - [60, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    - [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0]
+    - [59, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0]
+  - numvoices: 1
+    order: [0, 0, 0, 0, 1, 2, 3, 3, 4, 2, 4, 2, 1, 2, 3, 3, 4, 2, 4, 2, 1, 2, 3, 3, 0, 0, 0, 0, 1, 2, 3, 3, 4, 2, 4, 2, 1, 2, 3, 3, 4, 2, 4, 2, 1, 2, 3, 3]
+    patterns:
+    - *id001
+    - [62, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    - [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0]
+    - [62, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0]
+    - [64, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+  - numvoices: 1
+    order: [0, 0, 0, 0, 1, 2, 3, 4, 5, 2, 1, 2, 1, 2, 3, 4, 5, 2, 1, 2, 1, 2, 3, 4, 0, 0, 0, 0, 1, 2, 3, 4, 5, 2, 1, 2, 1, 2, 3, 4, 5, 2, 1, 2, 1, 2, 3, 4]
+    patterns:
+    - *id001
+    - [65, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    - [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0]
+    - [64, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0]
+    - [67, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0]
+    - [71, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+  - numvoices: 1
+    order: [0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 1, 2, 3, 4, 5, 6, 7, 8, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 1, 2, 3, 4, 5, 6, 7, 8]
+    patterns:
+    - *id001
+    - [76, 1, 1, 1, 1, 1, 74, 1, 72, 1, 1, 1, 74, 1, 1, 1]
+    - [76, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 79, 1, 1, 1]
+    - [81, 1, 1, 1, 1, 1, 79, 1, 76, 1, 1, 1, 1, 1, 1, 1]
+    - [72, 1, 1, 1, 1, 1, 1, 1, 74, 1, 1, 1, 72, 1, 1, 1]
+    - [74, 1, 1, 1, 1, 1, 76, 1, 77, 1, 1, 1, 1, 1, 1, 1]
+    - [81, 1, 1, 1, 1, 1, 77, 1, 74, 1, 1, 1, 1, 1, 1, 1]
+    - [76, 1, 1, 1, 1, 1, 79, 1, 83, 1, 1, 1, 1, 1, 1, 1]
+    - [83, 1, 1, 1, 81, 1, 1, 1, 79, 1, 1, 1, 74, 1, 1, 1]
+patch:
+- name: kick
+  numvoices: 1
+  units:
+  - type: envelope
+    id: 1001
+    parameters: {attack: 0, decay: 52, sustain: 0, release: 0, gain: 128, stereo: 0}
+  - type: distort
+    id: 1002
+    parameters: {stereo: 0, drive: 22}
+  - type: send
+    id: 1003
+    parameters: {amount: 86, voice: 0, target: 500, port: 0, sendpop: 1, stereo: 0}
+  - type: envelope
+    id: 1004
+    parameters: {attack: 0, decay: 72, sustain: 0, release: 0, gain: 128, stereo: 0}
+  - type: distort
+    id: 1005
+    parameters: {stereo: 0, drive: 88}
+  - type: oscillator
+    id: 500
+    parameters: {transpose: 48, detune: 64, phase: 0, color: 128, shape: 64, gain: 128, type: 0, lfo: 0, unison: 0, stereo: 0}
+  - type: mulp
+    id: 1006
+    parameters: {stereo: 0}
+  - type: distort
+    id: 1007
+    parameters: {stereo: 0, drive: 88}
+  - type: envelope
+    id: 1008
+    parameters: {attack: 0, decay: 73, sustain: 0, release: 0, gain: 128, stereo: 0}
+  - type: send
+    id: 1009
+    parameters: {amount: 8, voice: 15, target: 900, port: 0, sendpop: 1, stereo: 0}
+  - type: pan
+    id: 1010
+    parameters: {panning: 64, stereo: 0}
+  - type: out
+    id: 1011
+    parameters: {gain: 116, stereo: 1}
+- name: snare
+  numvoices: 1
+  units:
+  - type: envelope
+    id: 1012
+    parameters: {attack: 0, decay: 66, sustain: 0, release: 0, gain: 128, stereo: 0}
+  - type: distort
+    id: 1013
+    parameters: {stereo: 0, drive: 40}
+  - type: noise
+    id: 1014
+    parameters: {shape: 70, gain: 110, stereo: 0}
+  - type: mulp
+    id: 1015
+    parameters: {stereo: 0}
+  - type: filter
+    id: 1016
+    parameters: {frequency: 92, resonance: 100, stereo: 0, lowpass: 1, bandpass: 0, highpass: 0}
+  - type: envelope
+    id: 1017
+    parameters: {attack: 0, decay: 63, sustain: 0, release: 0, gain: 128, stereo: 0}
+  - type: oscillator
+    id: 1018
+    parameters: {transpose: 68, detune: 64, phase: 0, color: 128, shape: 64, gain: 110, type: 0, lfo: 0, unison: 0, stereo: 0}
+  - type: mulp
+    id: 1019
+    parameters: {stereo: 0}
+  - type: addp
+    id: 1020
+    parameters: {stereo: 0}
+  - type: pan
+    id: 1021
+    parameters: {panning: 64, stereo: 0}
+  - type: delay
+    id: 1022
+    parameters: {pregain: 46, dry: 110, feedback: 96, damp: 40, notetracking: 0, stereo: 1}
+    varargs: [1116, 1188, 1276, 1356, 1422, 1492, 1556, 1618, 1139, 1211, 1299, 1379, 1445, 1515, 1579, 1641]
+  - type: envelope
+    id: 1023
+    parameters: {attack: 0, decay: 0, sustain: 128, release: 61, gain: 128, stereo: 1}
+  - type: mulp
+    id: 1024
+    parameters: {stereo: 1}
+  - type: distort
+    id: 1025
+    parameters: {stereo: 1, drive: 84}
+  - type: outaux
+    id: 1026
+    parameters: {outgain: 122, auxgain: 16, stereo: 1}
+- name: hat
+  numvoices: 1
+  units:
+  - type: envelope
+    id: 1027
+    parameters: {attack: 0, decay: 55, sustain: 0, release: 0, gain: 128, stereo: 0}
+  - type: distort
+    id: 1028
+    parameters: {stereo: 0, drive: 36}
+  - type: noise
+    id: 1029
+    parameters: {shape: 64, gain: 128, stereo: 0}
+  - type: mulp
+    id: 1030
+    parameters: {stereo: 0}
+  - type: filter
+    id: 1031
+    parameters: {frequency: 108, resonance: 110, stereo: 0, lowpass: 0, bandpass: 0, highpass: 1}
+  - type: pan
+    id: 1032
+    parameters: {panning: 78, stereo: 0}
+  - type: outaux
+    id: 1033
+    parameters: {outgain: 54, auxgain: 7, stereo: 1}
+- name: open hat
+  numvoices: 1
+  units:
+  - type: envelope
+    id: 1034
+    parameters: {attack: 0, decay: 67, sustain: 0, release: 56, gain: 128, stereo: 0}
+  - type: distort
+    id: 1035
+    parameters: {stereo: 0, drive: 40}
+  - type: noise
+    id: 1036
+    parameters: {shape: 64, gain: 128, stereo: 0}
+  - type: mulp
+    id: 1037
+    parameters: {stereo: 0}
+  - type: filter
+    id: 1038
+    parameters: {frequency: 100, resonance: 100, stereo: 0, lowpass: 0, bandpass: 0, highpass: 1}
+  - type: pan
+    id: 1039
+    parameters: {panning: 52, stereo: 0}
+  - type: outaux
+    id: 1040
+    parameters: {outgain: 40, auxgain: 9, stereo: 1}
+- name: tom
+  numvoices: 1
+  units:
+  - type: envelope
+    id: 1041
+    parameters: {attack: 0, decay: 58, sustain: 0, release: 0, gain: 128, stereo: 0}
+  - type: distort
+    id: 1042
+    parameters: {stereo: 0, drive: 26}
+  - type: send
+    id: 1043
+    parameters: {amount: 72, voice: 0, target: 501, port: 0, sendpop: 1, stereo: 0}
+  - type: envelope
+    id: 1044
+    parameters: {attack: 0, decay: 76, sustain: 0, release: 0, gain: 128, stereo: 0}
+  - type: oscillator
+    id: 501
+    parameters: {transpose: 76, detune: 64, phase: 0, color: 128, shape: 64, gain: 128, type: 0, lfo: 0, unison: 0, stereo: 0}
+  - type: mulp
+    id: 1045
+    parameters: {stereo: 0}
+  - type: distort
+    id: 1046
+    parameters: {stereo: 0, drive: 80}
+  - type: pan
+    id: 1047
+    parameters: {panning: 50, stereo: 0}
+  - type: outaux
+    id: 1048
+    parameters: {outgain: 88, auxgain: 36, stereo: 1}
+- name: crash
+  numvoices: 1
+  units:
+  - type: envelope
+    id: 1049
+    parameters: {attack: 0, decay: 90, sustain: 0, release: 0, gain: 128, stereo: 1}
+  - type: distort
+    id: 1050
+    parameters: {stereo: 1, drive: 30}
+  - type: noise
+    id: 1051
+    parameters: {shape: 64, gain: 128, stereo: 1}
+  - type: mulp
+    id: 1052
+    parameters: {stereo: 1}
+  - type: filter
+    id: 1053
+    parameters: {frequency: 84, resonance: 90, stereo: 1, lowpass: 0, bandpass: 0, highpass: 1}
+  - type: outaux
+    id: 1054
+    parameters: {outgain: 32, auxgain: 30, stereo: 1}
+- name: riser
+  numvoices: 1
+  units:
+  - type: envelope
+    id: 1055
+    parameters: {attack: 90, decay: 0, sustain: 128, release: 60, gain: 128, stereo: 0}
+  - type: distort
+    id: 1056
+    parameters: {stereo: 0, drive: 30}
+  - type: send
+    id: 1057
+    parameters: {amount: 92, voice: 0, target: 502, port: 0, sendpop: 0, stereo: 0}
+  - type: noise
+    id: 1058
+    parameters: {shape: 64, gain: 128, stereo: 0}
+  - type: filter
+    id: 502
+    parameters: {frequency: 40, resonance: 40, stereo: 0, lowpass: 0, bandpass: 1, highpass: 0}
+  - type: mulp
+    id: 1059
+    parameters: {stereo: 0}
+  - type: pan
+    id: 1060
+    parameters: {panning: 64, stereo: 0}
+  - type: outaux
+    id: 1061
+    parameters: {outgain: 40, auxgain: 50, stereo: 1}
+- name: bass
+  numvoices: 1
+  units:
+  - type: envelope
+    id: 1062
+    parameters: {attack: 0, decay: 68, sustain: 30, release: 58, gain: 128, stereo: 0}
+  - type: distort
+    id: 1063
+    parameters: {stereo: 0, drive: 40}
+  - type: send
+    id: 1064
+    parameters: {amount: 86, voice: 0, target: 503, port: 0, sendpop: 1, stereo: 0}
+  - type: oscillator
+    id: 1065
+    parameters: {transpose: 76, detune: 70, phase: 0, color: 128, shape: 64, gain: 72, type: 1, lfo: 0, unison: 0, stereo: 0}
+  - type: oscillator
+    id: 1066
+    parameters: {transpose: 76, detune: 56, phase: 0, color: 52, shape: 64, gain: 60, type: 2, lfo: 0, unison: 0, stereo: 0}
+  - type: addp
+    id: 1067
+    parameters: {stereo: 0}
+  - type: filter
+    id: 503
+    parameters: {frequency: 26, resonance: 46, stereo: 0, lowpass: 1, bandpass: 0, highpass: 0}
+  - type: oscillator
+    id: 1068
+    parameters: {transpose: 76, detune: 64, phase: 0, color: 128, shape: 64, gain: 74, type: 0, lfo: 0, unison: 0, stereo: 0}
+  - type: addp
+    id: 1069
+    parameters: {stereo: 0}
+  - type: envelope
+    id: 1070
+    parameters: {attack: 8, decay: 76, sustain: 84, release: 54, gain: 128, stereo: 0}
+  - type: mulp
+    id: 1071
+    parameters: {stereo: 0}
+  - type: distort
+    id: 1072
+    parameters: {stereo: 0, drive: 84}
+  - type: pan
+    id: 1073
+    parameters: {panning: 64, stereo: 0}
+  - type: aux
+    id: 1074
+    parameters: {gain: 58, channel: 4, stereo: 1}
+- name: arp
+  numvoices: 1
+  units:
+  - type: envelope
+    id: 1075
+    parameters: {attack: 0, decay: 64, sustain: 20, release: 60, gain: 128, stereo: 0}
+  - type: distort
+    id: 1076
+    parameters: {stereo: 0, drive: 36}
+  - type: send
+    id: 1077
+    parameters: {amount: 94, voice: 0, target: 504, port: 0, sendpop: 1, stereo: 0}
+  - type: oscillator
+    id: 1078
+    parameters: {transpose: 76, detune: 60, phase: 0, color: 40, shape: 64, gain: 70, type: 2, lfo: 0, unison: 0, stereo: 0}
+  - type: oscillator
+    id: 1079
+    parameters: {transpose: 76, detune: 70, phase: 0, color: 128, shape: 64, gain: 60, type: 1, lfo: 0, unison: 0, stereo: 0}
+  - type: addp
+    id: 1080
+    parameters: {stereo: 0}
+  - type: filter
+    id: 504
+    parameters: {frequency: 34, resonance: 60, stereo: 0, lowpass: 1, bandpass: 0, highpass: 0}
+  - type: envelope
+    id: 1081
+    parameters: {attack: 20, decay: 70, sustain: 30, release: 66, gain: 128, stereo: 0}
+  - type: mulp
+    id: 1082
+    parameters: {stereo: 0}
+  - type: pan
+    id: 1083
+    parameters: {panning: 64, stereo: 0}
+  - type: delay
+    id: 1084
+    parameters: {pregain: 78, dry: 100, feedback: 62, damp: 52, notetracking: 0, stereo: 1}
+    varargs: [22050, 14700]
+  - type: push
+    id: 1085
+    parameters: {stereo: 1}
+  - type: aux
+    id: 1086
+    parameters: {gain: 18, channel: 2, stereo: 1}
+  - type: aux
+    id: 1087
+    parameters: {gain: 28, channel: 4, stereo: 1}
+- name: pad
+  numvoices: 4
+  units:
+  - type: oscillator
+    id: 1088
+    parameters: {transpose: 76, detune: 74, phase: 0, color: 128, shape: 64, gain: 52, type: 1, lfo: 0, unison: 1, stereo: 1}
+  - type: oscillator
+    id: 1089
+    parameters: {transpose: 76, detune: 60, phase: 0, color: 44, shape: 64, gain: 26, type: 2, lfo: 0, unison: 0, stereo: 1}
+  - type: addp
+    id: 1090
+    parameters: {stereo: 1}
+  - type: envelope
+    id: 1091
+    parameters: {attack: 80, decay: 0, sustain: 128, release: 73, gain: 128, stereo: 1}
+  - type: mulp
+    id: 1092
+    parameters: {stereo: 1}
+  - type: oscillator
+    id: 1093
+    parameters: {transpose: 46, detune: 64, phase: 0, color: 128, shape: 64, gain: 128, type: 0, lfo: 1, unison: 0, stereo: 0}
+  - type: send
+    id: 1094
+    parameters: {amount: 70, voice: 0, target: 505, port: 0, sendpop: 1, stereo: 0}
+  - type: filter
+    id: 505
+    parameters: {frequency: 46, resonance: 90, stereo: 1, lowpass: 1, bandpass: 0, highpass: 0}
+  - type: push
+    id: 1095
+    parameters: {stereo: 1}
+  - type: aux
+    id: 1096
+    parameters: {gain: 16, channel: 2, stereo: 1}
+  - type: aux
+    id: 1097
+    parameters: {gain: 13, channel: 4, stereo: 1}
+- name: lead
+  numvoices: 1
+  units:
+  - type: oscillator
+    id: 1098
+    parameters: {transpose: 82, detune: 64, phase: 0, color: 128, shape: 64, gain: 128, type: 0, lfo: 1, unison: 0, stereo: 0}
+  - type: send
+    id: 1099
+    parameters: {amount: 65, voice: 0, target: 506, port: 1, sendpop: 0, stereo: 0}
+  - type: send
+    id: 1100
+    parameters: {amount: 65, voice: 0, target: 507, port: 1, sendpop: 1, stereo: 0}
+  - type: oscillator
+    id: 506
+    parameters: {transpose: 76, detune: 68, phase: 0, color: 128, shape: 64, gain: 70, type: 1, lfo: 0, unison: 0, stereo: 0}
+  - type: oscillator
+    id: 507
+    parameters: {transpose: 76, detune: 58, phase: 0, color: 60, shape: 64, gain: 56, type: 2, lfo: 0, unison: 0, stereo: 0}
+  - type: addp
+    id: 1101
+    parameters: {stereo: 0}
+  - type: envelope
+    id: 1102
+    parameters: {attack: 56, decay: 78, sustain: 70, release: 72, gain: 128, stereo: 0}
+  - type: send
+    id: 1103
+    parameters: {amount: 84, voice: 0, target: 508, port: 0, sendpop: 0, stereo: 0}
+  - type: xch
+    id: 1104
+    parameters: {stereo: 0}
+  - type: filter
+    id: 508
+    parameters: {frequency: 40, resonance: 78, stereo: 0, lowpass: 1, bandpass: 0, highpass: 0}
+  - type: mulp
+    id: 1105
+    parameters: {stereo: 0}
+  - type: pan
+    id: 1106
+    parameters: {panning: 64, stereo: 0}
+  - type: delay
+    id: 1107
+    parameters: {pregain: 66, dry: 112, feedback: 66, damp: 60, notetracking: 0, stereo: 1}
+    varargs: [14700, 22050]
+  - type: push
+    id: 1108
+    parameters: {stereo: 1}
+  - type: aux
+    id: 1109
+    parameters: {gain: 32, channel: 2, stereo: 1}
+  - type: aux
+    id: 1110
+    parameters: {gain: 48, channel: 4, stereo: 1}
+- name: master
+  numvoices: 1
+  units:
+  - type: in
+    id: 1111
+    parameters: {channel: 4, stereo: 1}
+  - type: gain
+    id: 900
+    parameters: {gain: 128, stereo: 1}
+  - type: in
+    id: 1112
+    parameters: {channel: 2, stereo: 1}
+  - type: filter
+    id: 1113
+    parameters: {frequency: 26, resonance: 128, stereo: 1, lowpass: 0, bandpass: 0, highpass: 1}
+  - type: delay
+    id: 1114
+    parameters: {pregain: 34, dry: 0, feedback: 112, damp: 70, notetracking: 0, stereo: 1}
+    varargs: [1261, 1342, 1441, 1532, 1606, 1685, 1758, 1828, 1287, 1368, 1467, 1558, 1632, 1711, 1784, 1854]
+  - type: addp
+    id: 1115
+    parameters: {stereo: 1}
+  - type: in
+    id: 1116
+    parameters: {channel: 0, stereo: 1}
+  - type: addp
+    id: 1117
+    parameters: {stereo: 1}
+  - type: filter
+    id: 1118
+    parameters: {frequency: 7, resonance: 128, stereo: 1, lowpass: 0, bandpass: 0, highpass: 1}
+  - type: compressor
+    id: 1119
+    parameters: {attack: 60, release: 76, invgain: 100, threshold: 60, ratio: 60, stereo: 1}
+  - type: mulp
+    id: 1120
+    parameters: {stereo: 1}
+  - type: distort
+    id: 1121
+    parameters: {stereo: 1, drive: 68}
+  - type: clip
+    id: 1122
+    parameters: {stereo: 1}
+  - type: out
+    id: 1123
+    parameters: {gain: 112, stereo: 1}

@@ -27,6 +27,8 @@ float rhomb(vec2 p,vec2 r){p=pow(abs(p)/r,vec2(1.2));return p.x+p.y-1.;}
 float tailLight(vec2 p){return min(rhomb(p-vec2(.755,.825),vec2(.200,.060)),rhomb(p-vec2(.40,.83),vec2(.16,.050)));}
 float gap(float d){return smoothstep(.009,.002,abs(d));}
 
+float egg(vec3 p,vec3 r){return (length(p/r)-1.)*min(r.x,min(r.y,r.z));}
+float limb(vec3 p,vec3 b){return length(p-b*clamp(dot(p,b)/dot(b,b),0.,1.));}
 float car(vec3 p){           // origin on the road under the middle, +z is forward
   float sx=p.x,gl=1.;p.x=abs(p.x);
   float z=p.z,x=p.x,y=p.y,d=1e9,e,g,f=clamp((z+2.4)/.4,.5,11.5);
@@ -129,12 +131,7 @@ float car(vec3 p){           // origin on the road under the middle, +z is forwa
     v=vec3(sx+.37,y-.80,z-.40);v.yz=vec2(v.y*.93+v.z*.36,v.z*.93-v.y*.36);
     g=length(vec2(length(v.xy)-.165,v.z))-.016;
     U(b,min(g,max(max(abs(v.y)-.022,abs(v.x)-.16),abs(v.z)-.012)),4);     // steering wheel
-    // the driver: suit, arms to the wheel, white helmet with a dark visor
-    v=vec3(abs(sx+.37),y,z);
-    U(b,(length((v-vec3(0,.76,-.36))*vec3(.72,.5,1.1))-.15)*.8,17);
-    w=v-vec3(.20,.87,-.34);vec3 arm=vec3(-.05,-.05,.70);
-    U(b,length(w-arm*clamp(dot(w,arm)/.495,0.,1.))-.048,17);
-    U(b,length((v-vec3(0,1.055,-.33))*vec3(1.1,1,.93))-.132,v.z>-.32&&abs(y-1.065)<.05?13:12);
+    //DRIVER, from isoform/drive.isoform
     d=min(d,b*.65);
   }else
   U(d,b*.65,m);
