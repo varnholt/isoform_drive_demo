@@ -17,3 +17,4 @@ A finished program for every step. `drive_*.exe` is the demo, `test_version.exe`
 | `1409_slow_opening_golden_title` | slower opening without stutter, title on the golden ratio |
 | `1410_release_candidate` | the name in its real font; tagged `v1.0` |
 | `1416_number_plate` | MM KB 16E |
+| `*_v1_1` | same picture and sound, tidied code; released as `v1.1` |

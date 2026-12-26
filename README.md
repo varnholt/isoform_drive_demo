@@ -11,7 +11,7 @@ you can open the car, take it apart and look at every piece. The build reads the
 is the same formula in both, and the demo adds its own fast renderer, the camera, the opening and the music.
 
 **Just want to see it?** Download
-[drive_number_plate.exe](milestones/2026-12-26_1416_number_plate/drive_number_plate.exe) and start it. Esc closes it.
+[drive.exe](https://github.com/varnholt/isoform_drive_demo/releases/latest/download/drive.exe) and start it. Esc closes it.
 Earlier steps are in [milestones](milestones). It needs
 Windows and a fairly strong graphics card with OpenGL 4.3. The screen stays black for a moment while it warms up.
 
@@ -31,7 +31,7 @@ bash build.sh          # makes build/drive.exe and build/drive_test.exe
 bash tests/check.sh    # size, speed, loop, a real run, virus scan
 ```
 
-GitHub builds it too, with every push: open [Actions](https://github.com/varnholt/tunnel_4k/actions), pick a run, and download
+GitHub builds it too, with every push: open [Actions](https://github.com/varnholt/isoform_drive_demo/actions), pick a run, and download
 `drive` at the bottom. A tag such as `v1.2` also makes a release. The machines there have no graphics card, so they only
 check that it builds and fits into 16 KB; run `tests/check.sh` yourself.
 
@@ -57,3 +57,7 @@ measurements; its options are at the top of `src/drive_test.c`.
 
 - [How it works](docs/how-it-works.md): the passes, the timeline, the music, how it gets so small
 - [Improving it](docs/improving.md): recipes, finding space, traps, what is still open
+
+## Licence
+
+[MIT](LICENSE). Sointu and NASM in `third_party/` have their own licences, next to them.
