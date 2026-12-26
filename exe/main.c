@@ -4,15 +4,21 @@
 //   autobahn.exe window silent  the same without music
 //   autobahn.exe song FILE      only calculates the music, writes it as raw 32-bit floats
 //   autobahn.exe film T0 T1 FPS W H FILE   writes raw RGB pictures and prints the time per picture
+// Built with -DTINY it only knows full screen, and does without the standard library.
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <dwmapi.h>
 #include <GL/gl.h>
+#include <mmsystem.h>
+#ifdef TINY
+int _fltused;
+#define fabs __builtin_fabs
+#else
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <mmsystem.h>
+#endif
 #include "shader.h"
 #include "../music/song.h"
 __declspec(dllexport) DWORD NvOptimusEnablement=1;   // laptops: use the fast graphics card
@@ -39,13 +45,17 @@ static void init(void){
   FUNCS
 #undef F
   if(!glCreateShaderProgramv)fail("This needs a graphics card with OpenGL 4.3.");
-  static char head[4][64];
+  static char head[]="#version 430\n#define PASS 0\n";
   for(int i=0;i<4;i++){
-    sprintf(head[i],"#version 430\n#define PASS %d\n",i);
-    const char*s[2]={head[i],SRC};GLint ok;
+    const char*s[2]={head,SRC};GLint ok;
+    head[sizeof head-3]='0'+i;
     prog[i]=glCreateShaderProgramv(0x8B30,2,s);
     glGetProgramiv(prog[i],0x8B82,&ok);
-    if(!ok){static char log[8000];glGetProgramInfoLog(prog[i],8000,0,log);fprintf(stderr,"pass %d\n%s\n",i,log);fail(log);}
+    if(!ok){static char log[8000];glGetProgramInfoLog(prog[i],8000,0,log);
+#ifndef TINY
+      fprintf(stderr,"pass %d\n%s\n",i,log);
+#endif
+      fail(log);}
   }
   // 0,1 scene  2,3 blended picture (now and before)  4 motion  5 finished light
   glGenTextures(6,tex);glGenFramebuffers(4,fbo);
@@ -115,6 +125,13 @@ static LRESULT CALLBACK proc(HWND w,UINT m,WPARAM a,LPARAM b){
   if(m==WM_SETCURSOR&&LOWORD(b)==HTCLIENT&&(GetWindowLong(w,GWL_STYLE)&WS_POPUP)){SetCursor(0);return 1;}
   return DefWindowProcA(w,m,a,b);
 }
+#ifdef TINY
+void start(void){
+  int win=0,film=0,music;
+  CreateThread(0,1<<20,compose,0,0,0);
+  SetProcessDPIAware();
+  W=GetSystemMetrics(SM_CXSCREEN);H=GetSystemMetrics(SM_CYSCREEN);
+#else
 int main(int n,char**v){
   int film=n>7&&!strcmp(v[1],"film"),win=n>1&&!film,quiet=n>2&&!strcmp(v[2],"silent"),music=0;
   if(n>2&&!strcmp(v[1],"song")){LARGE_INTEGER f,a,b;QueryPerformanceFrequency(&f);QueryPerformanceCounter(&a);compose(0);QueryPerformanceCounter(&b);
@@ -127,6 +144,7 @@ int main(int n,char**v){
   if(film)W=atoi(v[5]),H=atoi(v[6]);
   // scale is the finest scene resolution; steer() goes lower where a picture would take too long
   if(getenv("SCALE"))scale=(float)atof(getenv("SCALE"));
+#endif
   WNDCLASSA c={CS_OWNDC,proc,0,0,GetModuleHandleA(0),0,LoadCursorA(0,(LPCSTR)IDC_ARROW),0,0,"a"};RegisterClassA(&c);
   DWORD st=win?WS_OVERLAPPED|WS_CAPTION|WS_SYSMENU|WS_MINIMIZEBOX:WS_POPUP;RECT r={0,0,W,H};AdjustWindowRect(&r,st,0);
   HWND w=CreateWindowA("a","Autobahn",st|(film?0:WS_VISIBLE),win?80:0,win?60:0,r.right-r.left,r.bottom-r.top,0,0,c.hInstance,0);
@@ -134,6 +152,7 @@ int main(int n,char**v){
   SetPixelFormat(dc,ChoosePixelFormat(dc,&p),&p);wglMakeCurrent(dc,wglCreateContext(dc));
   init();
   LARGE_INTEGER f,a,b;QueryPerformanceFrequency(&f);
+#ifndef TINY
   if(film){
     fprintf(stderr,"%s\n",glGetString(GL_RENDERER));
     float t0=(float)atof(v[2]),t1=(float)atof(v[3]),fps=(float)atof(v[4]);
@@ -154,23 +173,34 @@ int main(int n,char**v){
     fprintf(stderr,"%d pictures %dx%d, average %.1f ms, slowest %.1f ms\n",cnt,W,H,sum/cnt,top);
     if(o)fclose(o);return 0;
   }
+#endif
   if(wglSwapIntervalEXT)wglSwapIntervalEXT(0); // the driver's own wait sometimes hangs for seconds on laptops with two graphics chips
   draw(32,32-1/60.f,0);glFinish();frame=0;                                // get the driver warmed up before the music starts
+#ifdef TINY
+  music=play();
+#else
   if(!quiet)music=play();
-  QueryPerformanceCounter(&a);double t=0,tp,mark=0,worst=0;MSG m;int cnt=0;
+  double mark=0,worst=0;int cnt=0;
+#endif
+  QueryPerformanceCounter(&a);double t=0,tp;MSG m;
   for(;;){
-    while(PeekMessageA(&m,0,0,0,1)){if(m.message==WM_QUIT)return 0;DispatchMessageA(&m);}
+    while(PeekMessageA(&m,0,0,0,1)){if(m.message==WM_QUIT)ExitProcess(0);DispatchMessageA(&m);}
     QueryPerformanceCounter(&b);
     double dt=(double)(b.QuadPart-a.QuadPart)/f.QuadPart,h;a=b;
     tp=t;t+=dt;
     if(music&&(h=heard())>=0){                                            // follow the sound: gently, never backwards
       double e=h-t;if(fabs(e)>.25)t=h>tp?h:tp;else t+=e*.05;
-      if(fabs(e)>worst)worst=fabs(e);if(t<tp+1e-4)t=tp+1e-4;}
-    double k=floor(t/32)*32-32;                                           // the scene repeats every 16 s: keep numbers small
+#ifndef TINY
+      if(fabs(e)>worst)worst=fabs(e);
+#endif
+      if(t<tp+1e-4)t=tp+1e-4;}
+    double k=(int)(t/32)*32-32;                                            // the scene repeats every 16 s: keep numbers small
     steer(SCENE_SCALE);draw((float)(t-k),(float)(tp-k),0);glEndQuery(0x88BF);
-    SwapBuffers(dc);DwmFlush();cnt++; // Windows sets the pace: one picture per screen refresh
-    if(t-mark>=1){char s[96];sprintf(s,"Autobahn - %.0f pictures per second%s",cnt/(t-mark),getenv("SYNC")?"":"");
+    SwapBuffers(dc);DwmFlush(); // Windows sets the pace: one picture per screen refresh
+#ifndef TINY
+    cnt++;if(t-mark>=1){char s[96];sprintf(s,"Autobahn - %.0f pictures per second%s",cnt/(t-mark),getenv("SYNC")?"":"");
       if(getenv("SYNC"))sprintf(s+strlen(s),", music %.2f s, off by up to %.0f ms",music?heard():0,worst*1e3);
       SetWindowTextA(w,s);mark=t;cnt=0;worst=0;}
+#endif
   }
 }
