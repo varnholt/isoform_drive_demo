@@ -1,0 +1,2 @@
+# builds autobahn.exe next to this file
+cd "$(dirname "$0")" && python gen.py && (cd ../music && python song.py && ../tools/sointu/sointu-Windows/sointu-compile.exe -arch=amd64 -o song song.yml && ../tools/nasm/nasm-2.16.03/nasm.exe -f win64 song.asm -o song.obj) && clang -O2 -Wno-unused-but-set-variable -Wall -Wno-deprecated-declarations -Wno-unused-variable main.c ../music/song.obj -o autobahn.exe -lopengl32 -lgdi32 -luser32 -ldwmapi -lwinmm ${1:--Wl,/subsystem:windows,/entry:mainCRTStartup}

@@ -1,0 +1,26 @@
+# downloaded tools, see README
+/tools/
+# pictures, films and experiments
+/preview/
+/tour/
+/final4k/
+/isoform_film/
+/isoform_test/
+/exe/ref/
+/music/stems/
+__pycache__/
+*.mp4
+*.mp3
+*.wav
+*.png
+*.raw
+# made by the build
+/share/
+/exe/demo.frag
+/exe/shader.h
+/exe/autobahn.*
+/music/song.asm
+/music/song.obj
+/music/song.h
+/music/song.inc
+/music/song.yml

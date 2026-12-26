@@ -1,0 +1,2 @@
+cd "$(dirname "$0")"; bash build.sh >/dev/null && bash shot.sh 0 ref/a.png && bash shot.sh 7.6 ref/b.png
+ffmpeg -y -loglevel error -i ref/a.png -i ref/b.png -i "$(ls ../tour/rear/*.png | head -1)" -i "$(ls ../tour/front/*.png|head -1)" -filter_complex "[0]scale=960:540[a];[1]scale=960:540[b];[2]scale=960:540[c];[3]scale=960:540[d];[a][b]hstack[x];[c][d]hstack[y];[x][y]vstack" -frames:v 1 ref/cmp.png
