@@ -1,3 +1,0 @@
-# crops.sh NAME: close-ups of the tricky places, into ref/NAME.png: rear with roof, front, front wheel, rear wheel
-cd "$(dirname "$0")"; n=$1; for t in 0.5 5.2 6.4 14.2 8.6; do bash shot.sh $t ref/_$t.png 1920 1200 2>/dev/null & done; wait
-ffmpeg -y -loglevel error -i ref/_0.5.png -i ref/_5.2.png -i ref/_6.4.png -i ref/_14.2.png -i ref/_8.6.png -filter_complex "[0]crop=700:400:720:430[a];[1]crop=700:400:1080:480[b];[2]crop=700:400:900:380[c];[3]crop=700:400:1220:500[d];[4]crop=700:400:520:380[e];[4]crop=350:200:760:420,scale=700:400[f];[a][b]hstack[x];[c][d]hstack[y];[e][f]hstack[z];[x][y][z]vstack=3" ref/$n.png

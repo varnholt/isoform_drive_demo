@@ -1,0 +1,7 @@
+# needed to build
+PyYAML
+# needed by the tests, music/check.py and the path tracer
+numpy
+Pillow
+matplotlib
+moderngl
