@@ -285,6 +285,22 @@ float title(vec2 p){ // distance to the strokes of DRIVE, 0.8 high
   p.x-=1.;
   d=min(d,line(p+vec2(0,.4),vec2(0,.8)));
   return min(d,line(vec2(p.x,abs(abs(p.y)-.2)-.2),vec2(.42,0)));}
+// The team's logo, made by logo.py: corners on a triangular grid, 32*(across+6)+row+2, 0 lifts the pen
+const int CORNER[45]=int[](40,104,302,366,335,368,213,48,79,46,110,141,174,112,211,304,106,42,73,40,0,67,131,193,259,323,292,325,261,195,133,69,100,67,0,176,207,240,209,176,0,168,232,201,168);
+float logo(vec2 p,float apart){float d=1e3,s=1.;
+  for(int k=0;k<3;k++){
+    for(int i=0;i<44;i++)if(CORNER[i]*CORNER[i+1]>0){
+      vec2 a=vec2(float(CORNER[i]/32-6)*.57735,float(CORNER[i]&31)-8.3333),b=vec2(float(CORNER[i+1]/32-6)*.57735,float(CORNER[i+1]&31)-8.3333)-a,w=p-a-vec2(0,apart);
+      d=min(d,line(w,b));if((w.y>0.)!=(w.y>b.y)&&w.x<b.x*w.y/b.y)s=-s;}
+    p=vec2(-.5*p.x-.866025*p.y,.866025*p.x-.5*p.y);}
+  return s*d;}
+// Its lettering: strokes as digits x y x y on a 9 by 9 grid, 10000 more for a thick one; and the letters as 16*first+count
+const int STROKE[56]=int[](1019,18089,11941,4189,20,7090,919,8999,14049,3050,3959,12029,1050,1959,5977,17772,7250,1019,11980,8089,20,919,7999,7859,7877,5938,3816,11613,1330,3060,6071,17174,5484,12029,17079,2575,1030,6080,1939,6989,14049,1979,1917,7977,3050,1049,14970,2363,20,6080,12029,1979,7977,2555,1070,7072);
+const int WORD[16]=int[](8,131,182,278,131,378,535,645,0,8,725,376,535,131,278,806);
+float letters(vec2 p){float d=9.;int i=int(clamp(floor(p.x/12.),0.,15.)),n=WORD[i];p.x-=float(i)*12.+1.5;
+  for(i=n/16;i<n/16+n%16;i++){int k=STROKE[i];vec2 a=vec2(k/1000%10,k/100%10);
+    d=min(d,line(p-a,vec2(k/10%10,k%10)-a)-(k>9999?.65:.3));}
+  return d;}
 vec3 flare(vec2 u,vec2 l,vec3 c,float w){
   if(l.x>9.)return vec3(0);
   vec2 d=u-l;float r=length(d);
@@ -303,9 +319,18 @@ void main(){
   for(float i=-1.;i<2.;i+=2.){
     if(fr>0.)c+=flare(e,proj(vec3(CX+bend(2.)+i*.71,.74,1.98)),vec3(.8,.9,1.1),fr*.22);
     else c+=flare(e,proj(vec3(CX+bend(-2.)+i*.75,.825,-2.25)),vec3(1.,.08,.03),-fr*.06);}
-  // opening: the light comes up, then the title drives in from the left on the second bar, brakes, waits, and has left
+  // opening: the team's logo on black, then the light comes up and the title drives in from the left on the second bar, brakes, waits, and has left
   // to the right when the front view comes. Blurred by adding up where it is during a long exposure.
-  float s=Z.w;c*=smoothstep(0.,2.5,s);
+  float s=Z.w;c*=smoothstep(1.9,3.,s);
+  if(s<3.){
+    // three thirds spin in and lock on the first beat, the name opens from the middle, and from the third beat we fly through
+    float q=max(0.,.667-s),b=max(0.,s-.667),h=max(0.,s-2.);
+    vec2 g=e/(1.+45.*h*h*h),p=(g-vec2(0,.13))*30.;
+    float a=q*q*7.,w=60./Z.y;
+    p=p*cos(a)+vec2(p.y,-p.x)*sin(a);
+    c+=mix(vec3(.45,.8,1.),vec3(.1,.22,.75),min(1.,length(p)/14.))*smoothstep(0.,.4,s)*smoothstep(2.65,2.3,s)*(1.+4.*step(.667,s)*exp(-7.*b)+3.*exp(-pow(g.x*4.+g.y-b*9.+6.,2.)))
+      *smoothstep(w,-w,min(logo(p,q*q*50.),letters((g+vec2(.82,.42))*117.)*.26+9.*max(0.,abs(g.x)-b*2.)));
+  }
   if(s<8.2)for(float i=ign(gl_FragCoord.xy);i<20.;i++){
     vec2 p=e*2.1-vec2(0,.6);float h=s+i*.0025;
     p.x-=.22*p.y+6.*(pow(max(h-6.9,0.),3.)-pow(max(3.6-h,0.),3.));
