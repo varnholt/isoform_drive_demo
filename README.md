@@ -26,5 +26,6 @@ and [NASM](https://www.nasm.us) 2.16.03.
 ## How it gets small
 
 1. `exe/shrink.py` shortens the picture code: names, spaces, numbers. The calculation stays the same.
-2. `exe/pack.c` packs that text and `exe/unpack.h` unpacks it at the start. Only text is packed. The program
+   `exe/names.txt` holds the naming that packs best, found by trying thousands (`search.exe names`).
+2. `exe/pack.c` packs that text and the notes of the song, and `exe/unpack.h` unpacks them at the start. Only text and notes are packed. The program
    itself stays ordinary machine code, so virus scanners have no reason to complain.

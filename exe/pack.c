@@ -66,7 +66,7 @@ int main(int n,char**v){
   static const unsigned first[]={0,1,3,7,15,31,63,2,6,5,14};memcpy(masks_,first,sizeof first);
   load("masks.h");
   if(find){
-    srand(n>5?atoi(v[5]):time(0));double best=cost();time_t end=time(0)+atoi(v[3]);fprintf(stderr,"%d -> %.1f\n",size,best);
+    srand(n>5?atoi(v[5]):time(0));double best=cost()+count_;time_t end=time(0)+atoi(v[3]);fprintf(stderr,"%d -> %.1f\n",size,best);
     while(time(0)<end){
       unsigned m[24],c=count_;float s[5]={START,SURE,LEARN,FIRST,LIMIT};memcpy(m,masks_,sizeof m);
       float*all[5]={&START,&SURE,&LEARN,&FIRST,&LIMIT};int what=rand()%10;
@@ -77,7 +77,7 @@ int main(int n,char**v){
       else masks_[rand()%count_]=rand()%256;
       if(LIMIT>250)LIMIT=250;LIMIT=roundf(LIMIT);if(FIRST<1.05f)FIRST=1.05f;
       double now=cost()+count_*1.;      // each guesser costs a byte itself
-      if(now<best+(best==0)||0)best=now;else{memcpy(masks_,m,sizeof m);count_=c;for(int i=0;i<5;i++)*all[i]=s[i];}}
+      if(now<best)best=now;else{memcpy(masks_,m,sizeof m);count_=c;for(int i=0;i<5;i++)*all[i]=s[i];}}
     fprintf(stderr,"best %.1f with %u guessers\n",best,count_);show(stdout);return 0;}
   double b=cost();fprintf(stderr,"%s: %d -> %d bytes (%.1f)\n",v[1],size,used,b);
   FILE*o=fopen(v[2],"w");fprintf(o,"#define TEXT_SIZE %d\n#define SONG_SIZE %d\nstatic const unsigned char packed[]={",size,notes);for(int i=0;i<used+0;i++)fprintf(o,"%d,",packed[i]);fprintf(o,"0};\n");fclose(o);return 0;}
