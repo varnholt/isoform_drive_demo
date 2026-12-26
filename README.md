@@ -10,8 +10,9 @@ so little: the car, the tunnel and the driver are a few kilobytes of formulas. T
 you can open the car, take it apart and look at every piece. The build reads the driver straight from there; the car
 is the same formula in both, and the demo adds its own fast renderer, the camera, the opening and the music.
 
-**Just want to see it?** Download `drive.exe` from the [latest release](https://github.com/varnholt/tunnel_4k/releases/latest).
-Esc closes it. Earlier steps are in [milestones](milestones). It needs
+**Just want to see it?** Download
+[drive_number_plate.exe](milestones/2026-12-26_1416_number_plate/drive_number_plate.exe) and start it. Esc closes it.
+Earlier steps are in [milestones](milestones). It needs
 Windows and a fairly strong graphics card with OpenGL 4.3. The screen stays black for a moment while it warms up.
 
 ## Build it
