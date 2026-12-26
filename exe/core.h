@@ -39,6 +39,15 @@ static unsigned char text[TEXT_SIZE+9];           // eight empty places in front
 static void unpack_all(void){
   static Coder c;c.in=packed;c.out=text+8;unpack(&c,TEXT_SIZE);
   for(int i=0;i<SONG_SIZE;i++)su_data[i]=text[8+i];}
+// The team's name in the real font of the logo, Cambria, which comes with Windows. Spacing as in the splash screen: 0.3 of the size.
+static void write_name(void){
+  static const BITMAPINFO b={{sizeof(BITMAPINFOHEADER),2048,256,1,32}};void*px;HDC d=CreateCompatibleDC(0);
+  SelectObject(d,CreateDIBSection(d,&b,0,&px,0,0));
+  SelectObject(d,CreateFontA(-139,0,0,0,400,0,0,0,0,0,0,ANTIALIASED_QUALITY,0,"Cambria"));
+  SetTextCharacterExtra(d,42);SetTextColor(d,0xffffff);SetBkColor(d,0);TextOutA(d,0,0,"MIDNIGHT  MACHINE",17);GdiFlush();
+  glTexImage2D(GL_TEXTURE_2D,0,GL_RGBA,2048,256,0,GL_RGBA,GL_UNSIGNED_BYTE,px);gl.glGenerateMipmap(GL_TEXTURE_2D);
+  glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_S,0x812F);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_T,0x812F);
+}
 static void init(void){
   if(!scale)scale=SCENE_SCALE;
   const char*name=NAMES;
@@ -55,7 +64,7 @@ static void init(void){
 #endif
   }
   // 0,1 scene  2,3 blended picture (now and before)  4 motion  5 finished light
-  glGenTextures(6,tex);gl.glGenFramebuffers(4,fbo);
+  glGenTextures(7,tex);gl.glActiveTexture(0x84C3);glBindTexture(GL_TEXTURE_2D,tex[6]);write_name();gl.glActiveTexture(0x84C0);gl.glGenFramebuffers(4,fbo);
   for(int i=0;i<6;i++){
     int w=i<2?(int)(W*scale):W,h=i<2?(int)(H*scale):H,exact=i<2||i==4;
     glBindTexture(GL_TEXTURE_2D,tex[i]);

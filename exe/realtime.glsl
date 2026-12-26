@@ -4,6 +4,7 @@ layout(location=1) uniform vec4 Z;   // output width and height, exposure time, 
 layout(binding=0) uniform sampler2D A;
 layout(binding=1) uniform sampler2D B;
 layout(binding=2) uniform sampler2D C;
+layout(binding=3) uniform sampler2D NAME; // the team's name, drawn by Windows
 layout(location=0) out vec4 O;
 layout(location=1) out vec4 O1;
 const float SPIN=.279244; // how fast the wheels turn: 220 fifths of a turn per lap. Slower than real, so the spokes stay readable
@@ -294,13 +295,6 @@ float logo(vec2 p,float apart){float d=1e3,s=1.;
       d=min(d,line(w,b));if((w.y>0.)!=(w.y>b.y)&&w.x<b.x*w.y/b.y)s=-s;}
     p=vec2(-.5*p.x-.866025*p.y,.866025*p.x-.5*p.y);}
   return s*d;}
-// Its lettering: strokes as digits x y x y on a 9 by 9 grid, 10000 more for a thick one; and the letters as 16*first+count
-const int STROKE[56]=int[](1019,18089,11941,4189,20,7090,919,8999,14049,3050,3959,12029,1050,1959,5977,17772,7250,1019,11980,8089,20,919,7999,7859,7877,5938,3816,11613,1330,3060,6071,17174,5484,12029,17079,2575,1030,6080,1939,6989,14049,1979,1917,7977,3050,1049,14970,2363,20,6080,12029,1979,7977,2555,1070,7072);
-const int WORD[16]=int[](8,131,182,278,131,378,535,645,0,8,725,376,535,131,278,806);
-float letters(vec2 p){float d=9.;int i=int(clamp(floor(p.x/12.),0.,15.)),n=WORD[i];p.x-=float(i)*12.+1.5;
-  for(i=n/16;i<n/16+n%16;i++){int k=STROKE[i];vec2 a=vec2(k/1000%10,k/100%10);
-    d=min(d,line(p-a,vec2(k/10%10,k%10)-a)-(k>9999?.65:.3));}
-  return d;}
 vec3 flare(vec2 u,vec2 l,vec3 c,float w){
   if(l.x>9.)return vec3(0);
   vec2 d=u-l;float r=length(d);
@@ -329,7 +323,7 @@ void main(){
     float a=q*q*7.,w=60./Z.y;
     p=p*cos(a)+vec2(p.y,-p.x)*sin(a);
     c+=mix(vec3(.45,.8,1.),vec3(.1,.22,.75),min(1.,length(p)/14.))*smoothstep(.5,1.4,s)*smoothstep(8.,7.3,s)*(1.+4.*step(2.667,s)*exp(-4.*b)+3.*exp(-pow(g.x*4.+g.y-b*5.+10.,2.)))
-      *smoothstep(w,-w,min(logo(p,q*q*50.),letters((g+vec2(.82,.42))*117.)*.26+9.*max(0.,abs(g.x)-b*.9)));
+      *max(smoothstep(w,-w,logo(p,q*q*50.)),texture(NAME,vec2(g.x*1346.+978.,g.y*1346.+676.)/vec2(2048,256)).x*step(abs(g.x),b*.9));
   }
   if(s>8.&&s<16.2)for(float i=ign(gl_FragCoord.xy);i<20.;i++){
     vec2 p=(e+vec2(.236*Z.x/Z.y,.5))*1.7;float h=s+i*.0025;p.y-=.09*p.x; // golden ratio: the middle 38% from the left, the top edge 62% down; rising a little
