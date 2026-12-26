@@ -129,7 +129,7 @@ vec3 shade(vec3 p,vec3 r,float t,int m,vec3 n,float ao,out float k,bool first){
   if(m==4)a=vec3(.014),ro=.22,f0=.045;
   if(m==5)a=vec3(.045,.046,.05),ro=.38,f0=.14;
   if(m==10)a=vec3(.28),ro=.35,f0=.35;
-  if(m==12)a=vec3(.7);
+  if(m==12)a=q.x<CX-.225?vec3(.01,.05,.4):vec3(.7-.68*textureLod(NAME,vec2((q.x-CX)*2500.+520.,(q.y-.485)*1330.+226.)/vec2(2048,512),log2(t)).x); // number plate
   float F=f0+(1.-f0)*pow(1.-max(dot(n,-r),0.),5.)*(1.-ro);
   if(ro<.03||m==1&&first)k=F;
   // the lamps around this point: four rows, five fittings each
@@ -323,7 +323,7 @@ void main(){
     float a=q*q*7.,w=60./Z.y;
     p=p*cos(a)+vec2(p.y,-p.x)*sin(a);
     c+=mix(vec3(.45,.8,1.),vec3(.1,.22,.75),min(1.,length(p)/14.))*smoothstep(.5,1.4,s)*smoothstep(8.,7.3,s)*(1.+4.*step(2.667,s)*exp(-4.*b)+3.*exp(-pow(g.x*4.+g.y-b*5.+10.,2.)))
-      *max(smoothstep(w,-w,logo(p,q*q*50.)),texture(NAME,vec2(g.x*1346.+978.,g.y*1346.+676.)/vec2(2048,256)).x*step(abs(g.x),b*.9));
+      *max(smoothstep(w,-w,logo(p,q*q*50.)),texture(NAME,vec2(g.x*1346.+978.,g.y*1346.+932.)/vec2(2048,512)).x*step(abs(g.x),b*.9)*step(-.44,g.y));
   }
   if(s>8.&&s<16.2)for(float i=ign(gl_FragCoord.xy);i<20.;i++){
     vec2 p=(e+vec2(.236*Z.x/Z.y,.5))*1.7;float h=s+i*.0025;p.y-=.09*p.x; // golden ratio: the middle 38% from the left, the top edge 62% down; rising a little
