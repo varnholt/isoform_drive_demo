@@ -96,10 +96,10 @@ vec3 shade(vec3 p,vec3 r,float t,int m,vec3 n,float ao,out float k,bool first){
   vec3 q=p;q.x-=bend(p.z);
   float zz=p.z+CZ,far=smoothstep(3.,25.,t),ro=.6,f0=.03,x=abs(q.x);
   k=0.;
-  if(m==6)return WARM*(first?22.:22.);
+  if(m==6)return WARM*22.;
   if(m==8)return vec3(9.,10.,12.);
   if(m==9){vec2 u=vec2(abs(mod(zz,45.)-12.),q.y-2.5);
-    return u.x<.26&&abs(u.y)<.05||u.x<.07&&u.y>.0&&u.y<.2?vec3(2.):vec3(.05,1.5,.45);}
+    return u.x<.26&&abs(u.y)<.05||u.x<.07&&u.y>0.&&u.y<.2?vec3(2.):vec3(.05,1.5,.45);}
   if(m==7){float k=tailLight(vec2(abs(q.x-CX),q.y));
     return vec3(4.,.045,.03)*(.035+1.5*smoothstep(.060,.025,abs(k+.27))+.25*smoothstep(-.35,-.6,k)+1.2*smoothstep(.0055,.0025,abs(q.y-.828))*step(k,-.45));}
   vec3 a=vec3(.33,.31,.29),c=vec3(0),sp=vec3(0),pick=c,pick2=c;float sum=0.;
@@ -114,8 +114,8 @@ vec3 shade(vec3 p,vec3 r,float t,int m,vec3 n,float ao,out float k,bool first){
     if(x<.085||abs(x-3.95)<.07)a=vec3(.62)*(.65+.4*h);
     ro=.5;f0=.03;}
   if(m==2)a=vec3(.80,.17,.008),ro=.02,f0=.07;
-  if(m==3)a=vec3(.004),ro=.0,f0=.07;
-  if(m==13)a=vec3(.010,.012,.014),ro=.0,f0=.09;
+  if(m==3)a=vec3(.004),ro=0.,f0=.07;
+  if(m==13)a=vec3(.010,.012,.014),ro=0.,f0=.09;
   if(m==21)a=vec3(.30),ro=.4,f0=.4;
   if(m==17)a=vec3(.045,.045,.05);
   if(m==18)a=vec3(.55,.13,.015),ro=.5;

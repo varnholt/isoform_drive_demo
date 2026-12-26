@@ -14,9 +14,17 @@ Press Esc to leave. Needs Windows and a fairly strong graphics card with OpenGL 
 
 ## Building
 
-Needs clang (Windows), Python with PyYAML, and these two unpacked into `tools/`:
+Needs clang (Windows) and Python with PyYAML. Two other people's programs are included with
+their licences: [Sointu](https://github.com/vsariola/sointu) 0.6.0, which turns the song into code,
+and [NASM](https://www.nasm.us) 2.16.03.
 
-- [Sointu](https://github.com/vsariola/sointu) 0.6.0 in `tools/sointu/sointu-Windows/`
-- [NASM](https://www.nasm.us) 2.16.03 in `tools/nasm/nasm-2.16.03/`
+- `bash exe/build.sh` makes `exe/tunnel.exe`, the small program, and `exe/autobahn.exe`, the same with a window mode and tests.
+- `bash exe/same.sh OLD.exe NEW.exe` checks that two test versions draw identical pictures.
+- `pwsh exe/live.ps1 exe/tunnel.exe` runs the small program for real and photographs the screen.
+- `bash milestone.sh NAME` keeps a copy of the result.
 
-Then run `bash exe/build.sh`. `bash milestone.sh NAME` keeps a copy of the result.
+## How it gets small
+
+1. `exe/shrink.py` shortens the picture code: names, spaces, numbers. The calculation stays the same.
+2. `exe/pack.c` packs that text and `exe/unpack.h` unpacks it at the start. Only text is packed. The program
+   itself stays ordinary machine code, so virus scanners have no reason to complain.

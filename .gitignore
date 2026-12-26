@@ -1,5 +1,10 @@
-# downloaded tools, see README
-/tools/
+# downloads the build does not need
+/tools/dl/
+/tools/sointu-src/
+/tools/sointu/sointu-Windows/sointu-play.exe
+/tools/sointu/sointu-Windows/sointu-track.exe
+/tools/sointu/sointu-Windows/sointu-vsti.dll
+/tools/nasm/nasm-2.16.03/ndisasm.exe
 # pictures, films and experiments
 /preview/
 /tour/
@@ -16,6 +21,9 @@ __pycache__/
 *.raw
 # made by the build
 /share/
+/exe/pack.exe
+/exe/packed.h
+/exe/tunnel.*
 /exe/demo.frag
 /exe/shader.h
 /exe/autobahn.*
@@ -24,3 +32,6 @@ __pycache__/
 /music/song.h
 /music/song.inc
 /music/song.yml
+/music/song_small.asm
+/music/songdata.*
+/exe/search.exe
