@@ -2,6 +2,7 @@
 //   autobahn.exe                full screen, Esc closes it
 //   autobahn.exe window         1280x720 window
 //   autobahn.exe window silent  the same without music
+//   TRACE=FILE autobahn.exe     writes the timing of the first 900 pictures to FILE
 //   autobahn.exe song FILE      only calculates the music, writes it as raw 32-bit floats
 //   autobahn.exe film T0 T1 FPS W H FILE   writes raw RGB pictures and prints the time per picture
 #include <math.h>
@@ -56,8 +57,7 @@ int main(int n,char**v){
     if(o)fclose(o);return 0;
   }
   if(gl.wglSwapIntervalEXT)gl.wglSwapIntervalEXT(0); // the driver's own wait sometimes hangs for seconds on laptops with two graphics chips
-  draw(32,32-1/60.f,0,0);glFinish();frame=0;                                // get the driver warmed up before the music starts
-  if(!quiet)music=play();
+  int started=0;
   double mark=0,worst=0;int cnt=0;
   QueryPerformanceCounter(&a);double t=0,tp;MSG m;
   for(;;){
@@ -65,13 +65,17 @@ int main(int n,char**v){
     QueryPerformanceCounter(&b);
     double dt=(double)(b.QuadPart-a.QuadPart)/f.QuadPart,h;a=b;
     tp=t;t+=dt;
+    if(!started){t=tp=0;if(quiet||ready()){started=1;if(!quiet)music=play();QueryPerformanceCounter(&a);}}
     if(music&&(h=heard())>=0){                                            // follow the sound: gently, never backwards
       double e=h-t;if(fabs(e)>.25)t=h>tp?h:tp;else t+=e*.05;
       if(fabs(e)>worst)worst=fabs(e);
       if(t<tp+1e-4)t=tp+1e-4;}
     double k=(int)(t/32)*32-32;                                            // the scene repeats every 16 s: keep numbers small
     steer(SCENE_SCALE);draw((float)(t-k),(float)(tp-k),0,(float)t);gl.glEndQuery(0x88BF);
-    SwapBuffers(dc);DwmFlush(); // Windows sets the pace: one picture per screen refresh
+    LARGE_INTEGER c1;QueryPerformanceCounter(&c1);
+    SwapBuffers(dc);DwmFlush();
+    if(getenv("TRACE")&&started){static FILE*o;static int k;if(!o)o=fopen(getenv("TRACE"),"w");   // every picture: since the last, drawn time step, sound minus picture, scale
+      if(k++<900)fprintf(o,"%.4f %.2f %.2f %.1f %.2f %.3f\n",t,dt*1e3,(t-tp)*1e3,music?(heard()-t)*1e3:0,(double)(c1.QuadPart-b.QuadPart)*1e3/f.QuadPart,scale);else exit(0);} // Windows sets the pace: one picture per screen refresh
     cnt++;if(t-mark>=1){char s[96];sprintf(s,"Autobahn - %.0f pictures per second%s",cnt/(t-mark),getenv("SYNC")?"":"");
       if(getenv("SYNC"))sprintf(s+strlen(s),", music %.2f s, off by up to %.0f ms",music?heard():0,worst*1e3);
       SetWindowTextA(w,s);mark=t;cnt=0;worst=0;}

@@ -319,21 +319,21 @@ void main(){
   for(float i=-1.;i<2.;i+=2.){
     if(fr>0.)c+=flare(e,proj(vec3(CX+bend(2.)+i*.71,.74,1.98)),vec3(.8,.9,1.1),fr*.22);
     else c+=flare(e,proj(vec3(CX+bend(-2.)+i*.75,.825,-2.25)),vec3(1.,.08,.03),-fr*.06);}
-  // opening: the team's logo on black, then the light comes up and the title drives in from the left on the second bar, brakes, waits, and has left
-  // to the right when the front view comes. Blurred by adding up where it is during a long exposure.
-  float s=Z.w;c*=smoothstep(1.9,3.,s);
-  if(s<3.){
-    // three thirds spin in and lock on the first beat, the name opens from the middle, and from the third beat we fly through
-    float q=max(0.,.667-s),b=max(0.,s-.667),h=max(0.,s-2.);
-    vec2 g=e/(1.+45.*h*h*h),p=(g-vec2(0,.13))*30.;
+  // opening: the team's logo on black, then the light comes up and the title drives in from the left on the fifth bar, brakes, waits, and has left
+  // to the right when the lap is over. Blurred by adding up where it is during a long exposure.
+  float s=Z.w;c*=smoothstep(6.6,8.2,s);
+  if(s<8.){
+    // three thirds spin in and lock on the second bar, the name opens from the middle, and we fly through to meet the front view
+    float q=max(0.,2.667-s)/3.,b=max(0.,s-2.667),h=max(0.,s-6.667)*.5;
+    vec2 g=e/(1.+.012*s+45.*h*h*h),p=(g-vec2(0,.13))*30.;
     float a=q*q*7.,w=60./Z.y;
     p=p*cos(a)+vec2(p.y,-p.x)*sin(a);
-    c+=mix(vec3(.45,.8,1.),vec3(.1,.22,.75),min(1.,length(p)/14.))*smoothstep(0.,.4,s)*smoothstep(2.65,2.3,s)*(1.+4.*step(.667,s)*exp(-7.*b)+3.*exp(-pow(g.x*4.+g.y-b*9.+6.,2.)))
-      *smoothstep(w,-w,min(logo(p,q*q*50.),letters((g+vec2(.82,.42))*117.)*.26+9.*max(0.,abs(g.x)-b*2.)));
+    c+=mix(vec3(.45,.8,1.),vec3(.1,.22,.75),min(1.,length(p)/14.))*smoothstep(.5,1.4,s)*smoothstep(8.,7.3,s)*(1.+4.*step(2.667,s)*exp(-4.*b)+3.*exp(-pow(g.x*4.+g.y-b*5.+10.,2.)))
+      *smoothstep(w,-w,min(logo(p,q*q*50.),letters((g+vec2(.82,.42))*117.)*.26+9.*max(0.,abs(g.x)-b*.9)));
   }
-  if(s<8.2)for(float i=ign(gl_FragCoord.xy);i<20.;i++){
-    vec2 p=e*2.1-vec2(0,.6);float h=s+i*.0025;
-    p.x-=.22*p.y+6.*(pow(max(h-6.9,0.),3.)-pow(max(3.6-h,0.),3.));
+  if(s>8.&&s<16.2)for(float i=ign(gl_FragCoord.xy);i<20.;i++){
+    vec2 p=(e+vec2(.236*Z.x/Z.y,.5))*1.7;float h=s+i*.0025;p.y-=.09*p.x; // golden ratio: the middle 38% from the left, the top edge 62% down; rising a little
+    p.x-=.22*p.y+6.*(pow(max(h-14.7,0.)*.8,3.)-pow(max(11.9-h,0.)*.75,3.));
     h=title(p);
     c+=vec3(1.,.08,.42)*max(0.,.001/(h+.012)-.0015)+vec3(1.,.2,.5)*.13*smoothstep(.035,.015,h);
   }

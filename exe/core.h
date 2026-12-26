@@ -105,9 +105,11 @@ static void draw(float t,float tp,GLuint target,float since){ // since: seconds 
 static float sound[SU_BUFFER_LENGTH];
 static HWAVEOUT wave;static WAVEHDR part[2];
 static DWORD WINAPI compose(void*x){(void)x;su_render_song(sound);return 0;}
+// Before the start the program draws behind a black screen, so that the graphics card is at full speed and the resolution
+// has settled when the logo moves. Ready after a second and a half and with a lead of four seconds of music.
+static int ready(void){static int n;return ++n>90&&(sound[44100*2*4]||n>900);}
 static int play(void){
   WAVEFORMATEX f={3,2,44100,44100*8,8,32,0};                          // 3 = floating point
-  for(int i=0;i<400&&!sound[44100*2*4];i++)Sleep(5);                     // a lead of four seconds is plenty
   if(waveOutOpen(&wave,WAVE_MAPPER,&f,0,0,CALLBACK_NULL))return 0;       // no sound device: run without
   for(int i=0;i<2;i++){part[i].lpData=(char*)(sound+i*SU_BUFFER_LENGTH/2);part[i].dwBufferLength=sizeof sound/2;
     if(i)part[i].dwFlags=WHDR_BEGINLOOP|WHDR_ENDLOOP,part[i].dwLoops=~0u;
