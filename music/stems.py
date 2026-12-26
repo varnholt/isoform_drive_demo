@@ -6,7 +6,7 @@ Run it inside music/. Needs sointu-play.exe from the Sointu 0.6.0 download, next
 import subprocess, os, numpy as np, re
 from concurrent.futures import ThreadPoolExecutor
 
-names = re.findall(r"^inst\('([^']+)'", open("song.py").read(), re.M)
+names = re.findall(r"^inst\(\s*[\"'](.+?)[\"']", open("song.py").read(), re.M)
 os.makedirs("../build/stems", exist_ok=True)
 
 

@@ -10,7 +10,8 @@ so little: the car, the tunnel and the driver are a few kilobytes of formulas. T
 you can open the car, take it apart and look at every piece. The build reads the driver straight from there; the car
 is the same formula in both, and the demo adds its own fast renderer, the camera, the opening and the music.
 
-**Just want to see it?** Start the `.exe` in the newest folder of [milestones](milestones). Esc closes it. It needs
+**Just want to see it?** Download `drive.exe` from the [latest release](https://github.com/varnholt/tunnel_4k/releases/latest).
+Esc closes it. Earlier steps are in [milestones](milestones). It needs
 Windows and a fairly strong graphics card with OpenGL 4.3. The screen stays black for a moment while it warms up.
 
 ## Build it
@@ -18,7 +19,7 @@ Windows and a fairly strong graphics card with OpenGL 4.3. The screen stays blac
 You need Windows with
 
 - [Git for Windows](https://gitforwindows.org), whose Git Bash runs the scripts
-- [LLVM](https://llvm.org) (`clang` and `lld`), plus the Windows SDK and the C++ build tools of Visual Studio
+- [LLVM](https://llvm.org) 18.1.8 (`clang` and `lld`; another version may come out larger), plus the Windows SDK and the C++ build tools of Visual Studio
 - Python 3: `pip install -r requirements.txt`
 - for pictures and videos also [ffmpeg](https://ffmpeg.org), and [PowerShell 7](https://aka.ms/powershell) for the live test
 
@@ -28,6 +29,10 @@ Sointu and NASM are included. Then, in Git Bash:
 bash build.sh          # makes build/drive.exe and build/drive_test.exe
 bash tests/check.sh    # size, speed, loop, a real run, virus scan
 ```
+
+GitHub builds it too, with every push: open [Actions](https://github.com/varnholt/tunnel_4k/actions), pick a run, and download
+`drive` at the bottom. A tag such as `v1.2` also makes a release. The machines there have no graphics card, so they only
+check that it builds and fits into 16 KB; run `tests/check.sh` yourself.
 
 `drive.exe` is the demo. `drive_test.exe` is the same with a window (`drive_test.exe window`), a film mode and
 measurements; its options are at the top of `src/drive_test.c`.
@@ -44,6 +49,7 @@ measurements; its options are at the top of `src/drive_test.c`.
 | `design/` | the slow, exact path tracer the look was designed with |
 | `milestones/` | a finished program for every step, with its sources |
 | `third_party/` | [Sointu](https://github.com/vsariola/sointu) 0.6.0, which turns the song into code, and [NASM](https://www.nasm.us) 2.16.03, with their licences |
+| `.github/` | the automatic build |
 | `build/`, `video/` | made by the scripts, not in git |
 
 ## Read on

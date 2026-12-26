@@ -1,0 +1,63 @@
+# Builds drive.exe with every push and fails if it does not fit into 16 KB. A tag such as v1.2 also makes a release.
+name: Build
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  LLVM_VERSION: 18.1.8 # fixed, because the size depends on it
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install LLVM and PyYAML
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/llvm.exe" \
+            "https://github.com/llvm/llvm-project/releases/download/llvmorg-$LLVM_VERSION/LLVM-$LLVM_VERSION-win64.exe"
+          7z x -y -bso0 -bsp0 -o"$(cygpath -w "$RUNNER_TEMP/llvm")" "$(cygpath -w "$RUNNER_TEMP/llvm.exe")" bin lib/clang
+          cygpath -w "$RUNNER_TEMP/llvm/bin" >> "$GITHUB_PATH"
+          pip install --quiet PyYAML
+      - name: Build
+        run: |
+          clang --version
+          bash build.sh
+          echo "drive.exe: $(stat -c %s build/drive.exe) of 16384 bytes" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: drive
+          path: build/drive.exe
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: drive_test
+          path: build/drive_test.exe
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: drive
+      - name: Publish drive.exe
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" drive.exe --repo "$GITHUB_REPOSITORY" --title "Drive $GITHUB_REF_NAME" --generate-notes
