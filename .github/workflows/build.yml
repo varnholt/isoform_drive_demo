@@ -27,9 +27,9 @@ jobs:
           python-version: "3.13"
       - name: Install LLVM and PyYAML
         run: |
-          curl -sSfL -o "$RUNNER_TEMP/llvm.exe" \
+          curl -sSfL -o "$RUNNER_TEMP/llvm-setup.exe" \
             "https://github.com/llvm/llvm-project/releases/download/llvmorg-$LLVM_VERSION/LLVM-$LLVM_VERSION-win64.exe"
-          7z x -y -bso0 -bsp0 -o"$(cygpath -w "$RUNNER_TEMP/llvm")" "$(cygpath -w "$RUNNER_TEMP/llvm.exe")" bin lib/clang
+          7z x -y -bso0 -bsp0 -o"$(cygpath -w "$RUNNER_TEMP/llvm")" "$(cygpath -w "$RUNNER_TEMP/llvm-setup.exe")" bin lib/clang
           cygpath -w "$RUNNER_TEMP/llvm/bin" >> "$GITHUB_PATH"
           pip install --quiet PyYAML
       - name: Build
