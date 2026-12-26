@@ -6,6 +6,7 @@ layout(binding=1) uniform sampler2D B;
 layout(binding=2) uniform sampler2D C;
 layout(location=0) out vec4 O;
 layout(location=1) out vec4 O1;
+const float SPIN=.279244; // how fast the wheels turn: 220 fifths of a turn per lap. Slower than real, so the spokes stay readable
 //SHAPE
 // All positions are relative to the car along the tunnel: +z forward, CZ is how far the car has come.
 const float SPEED=61.875,LOOP=990.;    // one lap of 16 s: everything in the tunnel repeats after this many metres
@@ -159,13 +160,14 @@ vec3 shade(vec3 p,vec3 r,float t,int m,vec3 n,float ao,out float k,bool first){
     vec3 h=normalize(l-r);float u=dot(n,h);u=u*u*(a2-1.)+1.;if(ro>.1&&m!=1)sp+=vec3(1.,.012,.008)*F*.12*max(dot(n,l),0.)*max(l.z,0.)/e*a2/(u*u)/max(.15,dot(n,-r));}
   return a*c*(1.-F)+sp*ao;
 }
+float cover(float d,float b,float w){return max(0.,min(d+w,b)-max(d-w,-b))/w*.5;} // share of d-w..d+w inside -b..b
 void main(){
   vec2 R=floor(Z.xy*P.w);
   S=uint(gl_FragCoord.x)*1973u+uint(gl_FragCoord.y)*37940992u+uint(P.z)*26699u;R1();S^=S>>15;R1();
   cam(P.x);
   vec2 u=(2.*(gl_FragCoord.xy+jit(P.z))-R)/R.y;
   vec3 r=normalize(cu*u.x+cv*u.y+cw*fo),o=ca,th=vec3(1),c=vec3(0),ro,rr,rt=vec3(0),fog=vec3(.045,.043,.038);
-  float j=ign(gl_FragCoord.xy+5.588238*mod(P.z,64.)),t0=0.,k;int m0=0;bool own=false;vec3 p0;
+  float wide=0.,j=ign(gl_FragCoord.xy+5.588238*mod(P.z,64.)),t0=0.,k;int m0=0;bool own=false;vec3 p0;
   // seen directly, then through a window, then in the paint or glass
   for(int b=0;b<3;b++){
     float t=march(o,r,190.),f=exp(-t*.012);
@@ -177,9 +179,15 @@ void main(){
       bool lit=m>5&&m<10;
       float ao=lit?1.:b==2?1.:hollow?.45:occ(p,n,j);
       vec3 e=shade(p,r,t,m,n,ao,k,b==0);
-      if(b==2)e/=1.+(m0==1?.45+.1*t0:.05)*max(e.x,max(e.y,e.z));
+      if(b==2){
+        float h=1.+(m0==1?.45+.1*t0:.05)*22.;
+        if(p.y>4.9){ // lamps: how much of them this pixel sees, since they are often narrower than a pixel
+          float w=wide*t+.01;
+          e=vec3(.02)+WARM*22./h*cover(abs(abs(abs(p.x-bend(p.z))-2.45)-1.15)-.17,.075,w)*cover(mod(p.z+CZ,5.)-2.5,.62,w);
+        }else e/=1.+(h-1.)/22.*max(e.x,max(e.y,e.z));
+      }
       c+=th*(fog*(1.-f)+f*e);
-      if(b==0&&k>0.){rt=th*f*k*(m==1?1.:mix(.35,1.,ao));ro=p+n*.006;rr=reflect(r,n);if(m==1){rr=normalize(rr+ball()*.25*R1());rr.y=abs(rr.y);}}
+      if(b==0&&k>0.){rt=th*f*k*(m==1?1.:mix(.35,1.,ao));ro=p+n*.006;wide=.0035*t0/max(.1,dot(n,-r));rr=reflect(r,n);if(m==1){rr=normalize(rr+ball()*.25*R1());rr.y=abs(rr.y);}}
       if(b==0&&m==19){th*=f*(1.-k)*vec3(.40,.44,.46);hollow=true;o=p+r*.012;continue;}
     }
     if(b==2||rt.x+rt.y+rt.z<.002)break;
@@ -191,6 +199,10 @@ void main(){
   cam(P.y);
   float adv=cz-CZ;if(adv<0.)adv+=LOOP;
   if(!own)p0.z+=adv;
+  else{ // wheels turn
+    float a=adv*SPIN,z=1.39*sign(p0.z);vec2 q=vec2(p0.y-.36,p0.z-z);
+    if(length(q)<.31&&abs(s-CX)>.6&&m0!=16&&m0!=2)p0.yz=vec2(.36,z)+q*cos(a)+vec2(q.y,-q.x)*sin(a);
+  }
   p0.x=s+bend(p0.z);
   // road that passes under the camera was behind it one picture ago: follow it only part of the way
   float dp=dot(p0-ca,cw),part=dp<dn*.4?clamp(dn*.6/(dn-dp),.01,1.):1.;
@@ -263,6 +275,16 @@ vec3 soft(vec2 u,float l){vec2 s=vec2(textureSize(A,int(l))),p=u*s-.5,f=fract(p)
   vec2 a=f*f,b=a*f,w0=(1.-f)*(1.-f)*(1.-f)/6.,w3=b/6.,w1=(4.-6.*a+3.*b)/6.,w2=1.-w0-w1-w3,g=w0+w1,h=w2+w3;
   vec2 x=(p+w1/g-.5)/s,y=(p+1.5+w3/h)/s;
   return (textureLod(A,x,l).xyz*g.x+textureLod(A,vec2(y.x,x.y),l).xyz*h.x)*g.y+(textureLod(A,vec2(x.x,y.y),l).xyz*g.x+textureLod(A,y,l).xyz*h.x)*h.y;}
+float line(vec2 p,vec2 b){return length(p-b*clamp(dot(p,b)/dot(b,b),0.,1.));}
+float bow(vec2 p,float h){return abs(max(length(vec2(max(p.x,0.),p.y))-h,-.22-p.x));} // the round part of D and R
+float title(vec2 p){ // distance to the strokes of DRIVE, 0.8 high
+  float d=min(bow(p+vec2(1.55,0),.4),bow(p+vec2(.72,-.19),.21));
+  d=min(d,min(line(p+vec2(.94,.4),vec2(0,.8)),line(p+vec2(.72,.02),vec2(.21,-.38))));
+  d=min(d,line(p+vec2(.22,.4),vec2(0,.8)));
+  d=min(d,line(vec2(abs(p.x-.36),p.y+.4),vec2(.30,.8)));
+  p.x-=1.;
+  d=min(d,line(p+vec2(0,.4),vec2(0,.8)));
+  return min(d,line(vec2(p.x,abs(abs(p.y)-.2)-.2),vec2(.42,0)));}
 vec3 flare(vec2 u,vec2 l,vec3 c,float w){
   if(l.x>9.)return vec3(0);
   vec2 d=u-l;float r=length(d);
@@ -281,6 +303,12 @@ void main(){
   for(float i=-1.;i<2.;i+=2.){
     if(fr>0.)c+=flare(e,proj(vec3(CX+bend(2.)+i*.71,.74,1.98)),vec3(.8,.9,1.1),fr*.22);
     else c+=flare(e,proj(vec3(CX+bend(-2.)+i*.75,.825,-2.25)),vec3(1.,.08,.03),-fr*.06);}
+  // opening: the light comes up, then the title in neon, from the second bar until the front view
+  float s=Z.w;c*=smoothstep(0.,2.5,s);
+  if(s<8.){
+    vec2 p=e*2.1-vec2(0,.6);p.x-=.22*p.y;
+    c+=(vec3(1.,.08,.42)*max(0.,.02/(title(p)+.012)-.03)+vec3(1.,.5,.75)*3.*smoothstep(.035,.015,title(p)))*max(0.,step(2.667,s)*smoothstep(8.,7.2,s)*(s<3.1?step(.4,fract(s*7.)):1.));
+  }
   c*=1.9*(1.-.25*dot(k,k));
   c=pow(clamp(c*(2.51*c+.03)/(c*(2.43*c+.59)+.14),0.,1.),vec3(1./2.2));
   c+=(fract(sin(dot(gl_FragCoord.xy+mod(P.z,97.)*3.7,vec2(12.9898,78.233)))*43758.5453)-.5)*.022;

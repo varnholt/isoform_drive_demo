@@ -129,6 +129,12 @@ float car(vec3 p){           // origin on the road under the middle, +z is forwa
     v=vec3(sx+.37,y-.80,z-.40);v.yz=vec2(v.y*.93+v.z*.36,v.z*.93-v.y*.36);
     g=length(vec2(length(v.xy)-.165,v.z))-.016;
     U(b,min(g,max(max(abs(v.y)-.022,abs(v.x)-.16),abs(v.z)-.012)),4);     // steering wheel
+    // the driver: suit, arms to the wheel, white helmet with a dark visor
+    v=vec3(abs(sx+.37),y,z);
+    U(b,(length((v-vec3(0,.76,-.36))*vec3(.72,.5,1.1))-.15)*.8,17);
+    w=v-vec3(.20,.87,-.34);vec3 arm=vec3(-.05,-.05,.70);
+    U(b,length(w-arm*clamp(dot(w,arm)/.495,0.,1.))-.048,17);
+    U(b,length((v-vec3(0,1.055,-.33))*vec3(1.1,1,.93))-.132,v.z>-.32&&abs(y-1.065)<.05?13:12);
     d=min(d,b*.65);
   }else
   U(d,b*.65,m);
@@ -154,12 +160,12 @@ float car(vec3 p){           // origin on the road under the middle, +z is forwa
   e=abs(e-.066*clamp(round(e/.066),0.,2.))-.005;
   U(d,max(max(max(e,b-.030),-b-.02),max(abs(z-1.975)-.175,.70-x))*.6,4);
   // wheels: tyre with grooves, dished rim with five pairs of ridged spokes, drilled disc, caliper towards the middle of the car
-  float th=atan(w.z,w.y),tread=smoothstep(.350,.356,r);
+  float th=atan(w.z*sign(z),w.y),tread=smoothstep(.350,.356,r);
   e=smx(r-.36,abs(w.x)-.132+.35*max(r-.315,0.),.035);
   e+=tread*(.006*smoothstep(.006,.002,abs(abs(abs(w.x)-.045)-.022))+.0025*smoothstep(.35,.7,sin(th*64.+w.x*30.)));
   e+=.003*smoothstep(.003,.001,abs(r-.322));
   U(d,max(e,-max(r-.306,-.09-w.x))*.8,15);
-  float a=mod(th+CZ*.17,1.2566)-.6283,                                     // turns slower than it should, so the spokes stay readable
+  float a=mod(th-CZ*.17,1.2566)-.6283,                                     // turns slower than it should, so the spokes stay readable
     face=.030+.060*smoothstep(.04,.30,r);                                 // the rim sinks in towards the hub
   vec2 k=r*vec2(cos(a),abs(sin(a))),t0=vec2(.045,.030),t1=vec2(.300,.0975)-t0;
   g=length(k-t0-t1*clamp(dot(k-t0,t1)/dot(t1,t1),0.,1.));                 // distance to the middle line of a spoke
@@ -173,7 +179,7 @@ float car(vec3 p){           // origin on the road under the middle, +z is forwa
   U(d,e*.7,5);
   U(d,max(length(k-vec2(.058,0))-.008,abs(w.x-.010)-.010),10);            // bolts
   U(d,max(r-.027,abs(w.x-.026)-.011),10);                                 // centre cap
-  float dr=mod(th+CZ*.17+r*9.,.3142)-.1571;
+  float dr=mod(th-CZ*.17+r*9.,.31415)-.1571;
   e=max(r-.222,abs(w.x+.035)-.014);
   e=max(e,.0045-length(vec2(r*dr,mod(r,.036)-.018)));
   U(d,max(e,.085-r),21);

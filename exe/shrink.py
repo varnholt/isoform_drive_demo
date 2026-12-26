@@ -4,7 +4,7 @@ and numbers. Names inside a function may repeat those of others. names.txt holds
 import re,collections,pathlib,sys
 HERE=pathlib.Path(__file__).parent
 KEEP=set('''layout location binding uniform sampler2D in out inout const void bool int uint float vec2 vec3 vec4 ivec2 if else for while return break continue true false
-abs acos all any atan clamp cos cross dot exp floor fract length lessThan greaterThan max min mix mod normalize pow reflect round sin smoothstep sqrt step
+abs acos all any atan clamp cos cross dot exp floor fract length lessThan greaterThan max min mix mod normalize pow reflect round sign sin smoothstep sqrt step
 texelFetch textureLod textureSize gl_FragCoord main PASS'''.split())
 TYPES={'void','bool','int','uint','float','vec2','vec3','vec4','ivec2','sampler2D'}
 TOKEN=re.compile(r'#\w+[^\n]*\n|\d+\.\d*(?:e[-+]?\d+)?|\.\d+(?:e[-+]?\d+)?|\d+e[-+]?\d+|\d+u?|[A-Za-z_]\w*|<<|>>|[-+*/<>=!]=|&&|\|\||\+\+|--|\S')

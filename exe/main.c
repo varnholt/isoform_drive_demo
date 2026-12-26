@@ -47,7 +47,7 @@ int main(int n,char**v){
       float t=t0+k/fps;if(t0<1)t+=32; // the scene repeats every 32 s
       glFinish();QueryPerformanceCounter(&a);
       if(!getenv("SCALE"))steer(SCENE_SCALE);
-      draw(t,t-1/fps,ff);if(!getenv("SCALE"))gl.glEndQuery(0x88BF);glFinish();QueryPerformanceCounter(&b);
+      draw(t,t-1/fps,ff,getenv("INTRO")?t0+k/fps:99);if(!getenv("SCALE"))gl.glEndQuery(0x88BF);glFinish();QueryPerformanceCounter(&b);
       double ms=(b.QuadPart-a.QuadPart)*1e3/f.QuadPart;
       if(k>=0){sum+=ms;cnt++;if(ms>top)top=ms;if(getenv("EACH"))fprintf(stderr,"%.2f %.1f %.3f\n",t0+k/fps,ms,scale);
         if(o){glReadPixels(0,0,W,H,GL_RGB,GL_UNSIGNED_BYTE,px);for(int y=H;y--;)fwrite(px+y*W*3,3,W,o);}}
@@ -56,7 +56,7 @@ int main(int n,char**v){
     if(o)fclose(o);return 0;
   }
   if(gl.wglSwapIntervalEXT)gl.wglSwapIntervalEXT(0); // the driver's own wait sometimes hangs for seconds on laptops with two graphics chips
-  draw(32,32-1/60.f,0);glFinish();frame=0;                                // get the driver warmed up before the music starts
+  draw(32,32-1/60.f,0,0);glFinish();frame=0;                                // get the driver warmed up before the music starts
   if(!quiet)music=play();
   double mark=0,worst=0;int cnt=0;
   QueryPerformanceCounter(&a);double t=0,tp;MSG m;
@@ -70,7 +70,7 @@ int main(int n,char**v){
       if(fabs(e)>worst)worst=fabs(e);
       if(t<tp+1e-4)t=tp+1e-4;}
     double k=(int)(t/32)*32-32;                                            // the scene repeats every 16 s: keep numbers small
-    steer(SCENE_SCALE);draw((float)(t-k),(float)(tp-k),0);gl.glEndQuery(0x88BF);
+    steer(SCENE_SCALE);draw((float)(t-k),(float)(tp-k),0,(float)t);gl.glEndQuery(0x88BF);
     SwapBuffers(dc);DwmFlush(); // Windows sets the pace: one picture per screen refresh
     cnt++;if(t-mark>=1){char s[96];sprintf(s,"Autobahn - %.0f pictures per second%s",cnt/(t-mark),getenv("SYNC")?"":"");
       if(getenv("SYNC"))sprintf(s+strlen(s),", music %.2f s, off by up to %.0f ms",music?heard():0,worst*1e3);

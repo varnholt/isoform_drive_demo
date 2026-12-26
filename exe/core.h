@@ -33,7 +33,7 @@ static const char NAMES[]=FUNCS;
 static int W,H;
 static GLuint prog[4],tex[8],fbo[5];
 static float frame;
-static void fail(const char*m){MessageBoxA(0,m,"Autobahn",MB_ICONERROR);ExitProcess(1);}
+static void fail(const char*m){MessageBoxA(0,m,"Drive",MB_ICONERROR);ExitProcess(1);}
 static float scale;
 static unsigned char text[TEXT_SIZE+9];           // eight empty places in front, for looking back; first the notes, then the picture code
 static void unpack_all(void){
@@ -72,9 +72,9 @@ static void init(void){
     gl.glDrawBuffers(col[i][1]<0?1:2,two);}
 }
 static void bind(int unit,GLuint t){gl.glActiveTexture(0x84C0+unit);glBindTexture(GL_TEXTURE_2D,t);}
-static void pass(int i,GLuint target,int w,int h,float t,float tp,int reset){
+static void pass(int i,GLuint target,int w,int h,float t,float tp,float extra){
   gl.glBindFramebuffer(0x8D40,target);glViewport(0,0,w,h);gl.glUseProgram(prog[i]);
-  gl.glUniform4f(0,t,tp,frame,scale);gl.glUniform4f(1,(float)W,(float)H,1.f/65,(float)reset);
+  gl.glUniform4f(0,t,tp,frame,scale);gl.glUniform4f(1,(float)W,(float)H,1.f/65,extra);
   glRects(-1,-1,1,1);
 }
 // Keeps the graphics card's time per picture near the goal by making the scene coarser or finer.
@@ -89,7 +89,7 @@ static void steer(float most){
       if(scale>most)scale=most;if(scale<.35f)scale=.35f;}}
   gl.glBeginQuery(0x88BF,clock[n++&3]);
 }
-static void draw(float t,float tp,GLuint target){
+static void draw(float t,float tp,GLuint target,float since){ // since: seconds from the start, for the opening
   int odd=(int)frame&1;
   pass(0,fbo[0],(int)(W*scale),(int)(H*scale),t,tp,0);
   bind(0,tex[0]);bind(1,tex[1]);bind(2,tex[2+!odd]);
@@ -97,7 +97,7 @@ static void draw(float t,float tp,GLuint target){
   bind(0,tex[2+odd]);bind(1,tex[4]);
   pass(2,fbo[3],W,H,t,tp,0);
   bind(0,tex[5]);gl.glGenerateMipmap(GL_TEXTURE_2D);
-  pass(3,target,W,H,t,tp,0);
+  pass(3,target,W,H,t,tp,since);
   if(++frame>=4098)frame=2; // stay small so it can run forever; even, because pictures alternate, and not 0, which means a fresh start
 }
 // ---- music: calculated by the synth while the scene already runs. The song is rendered twice in a row; the second

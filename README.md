@@ -1,7 +1,7 @@
-# tunnel_4k
+# Drive
 
-A fast orange car in an autobahn tunnel, in real time, with music. The aim is a small-size
-demo entry: every step makes the program smaller while the picture stays the same.
+A fast orange car in an autobahn tunnel, in real time, with music, in less than 16 KB.
+
 
 Press Esc to leave. Needs Windows and a fairly strong graphics card with OpenGL 4.3.
 
@@ -18,9 +18,9 @@ Needs clang (Windows) and Python with PyYAML. Two other people's programs are in
 their licences: [Sointu](https://github.com/vsariola/sointu) 0.6.0, which turns the song into code,
 and [NASM](https://www.nasm.us) 2.16.03.
 
-- `bash exe/build.sh` makes `exe/tunnel.exe`, the small program, and `exe/autobahn.exe`, the same with a window mode and tests.
+- `bash exe/build.sh` makes `exe/drive.exe`, the small program, and `exe/autobahn.exe`, the same with a window mode and tests.
 - `bash exe/same.sh OLD.exe NEW.exe` checks that two test versions draw identical pictures.
-- `pwsh exe/live.ps1 exe/tunnel.exe` runs the small program for real and photographs the screen.
+- `pwsh exe/live.ps1 exe/drive.exe` runs the small program for real and photographs the screen.
 - `bash milestone.sh NAME` keeps a copy of the result.
 
 ## How it gets small
