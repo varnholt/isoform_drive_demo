@@ -303,11 +303,14 @@ void main(){
   for(float i=-1.;i<2.;i+=2.){
     if(fr>0.)c+=flare(e,proj(vec3(CX+bend(2.)+i*.71,.74,1.98)),vec3(.8,.9,1.1),fr*.22);
     else c+=flare(e,proj(vec3(CX+bend(-2.)+i*.75,.825,-2.25)),vec3(1.,.08,.03),-fr*.06);}
-  // opening: the light comes up, then the title in neon, from the second bar until the front view
+  // opening: the light comes up, then the title drives in from the left on the second bar, brakes, waits, and has left
+  // to the right when the front view comes. Blurred by adding up where it is during a long exposure.
   float s=Z.w;c*=smoothstep(0.,2.5,s);
-  if(s<8.){
-    vec2 p=e*2.1-vec2(0,.6);p.x-=.22*p.y;
-    c+=(vec3(1.,.08,.42)*max(0.,.02/(title(p)+.012)-.03)+vec3(1.,.5,.75)*3.*smoothstep(.035,.015,title(p)))*max(0.,step(2.667,s)*smoothstep(8.,7.2,s)*(s<3.1?step(.4,fract(s*7.)):1.));
+  if(s<8.2)for(float i=ign(gl_FragCoord.xy);i<20.;i++){
+    vec2 p=e*2.1-vec2(0,.6);float h=s+i*.0025;
+    p.x-=.22*p.y+6.*(pow(max(h-6.9,0.),3.)-pow(max(3.6-h,0.),3.));
+    h=title(p);
+    c+=vec3(1.,.08,.42)*max(0.,.001/(h+.012)-.0015)+vec3(1.,.2,.5)*.13*smoothstep(.035,.015,h);
   }
   c*=1.9*(1.-.25*dot(k,k));
   c=pow(clamp(c*(2.51*c+.03)/(c*(2.43*c+.59)+.14),0.,1.),vec3(1./2.2));
