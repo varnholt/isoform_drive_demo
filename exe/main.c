@@ -4,9 +4,10 @@
 //   autobahn.exe window silent  the same without music
 //   TRACE=FILE autobahn.exe     writes the timing of the first 900 pictures to FILE
 //   autobahn.exe song FILE      only calculates the music, writes it as raw 32-bit floats
-//   autobahn.exe film T0 T1 FPS W H FILE   writes raw RGB pictures and prints the time per picture
+//   autobahn.exe film T0 T1 FPS W H FILE   writes raw RGB pictures (FILE can be stdout) and prints the time per picture
 #include <math.h>
 #include <stdio.h>
+#include <io.h>
 #include <stdlib.h>
 #include <string.h>
 #define TEST
@@ -39,7 +40,7 @@ int main(int n,char**v){
   if(film){
     fprintf(stderr,"%s\n",glGetString(GL_RENDERER));
     float t0=(float)atof(v[2]),t1=(float)atof(v[3]),fps=(float)atof(v[4]);
-    FILE*o=strcmp(v[7],"-")?fopen(v[7],"wb"):0;unsigned char*px=malloc(W*H*3);
+    FILE*o=!strcmp(v[7],"stdout")?_setmode(1,0x8000),stdout:strcmp(v[7],"-")?fopen(v[7],"wb"):0;unsigned char*px=malloc(W*H*3);
     GLuint tt,ff;glGenTextures(1,&tt);bind(0,tt);glTexImage2D(GL_TEXTURE_2D,0,0x8058,W,H,0,GL_RGBA,GL_UNSIGNED_BYTE,0);
     gl.glGenFramebuffers(1,&ff);gl.glBindFramebuffer(0x8D40,ff);gl.glFramebufferTexture2D(0x8D40,0x8CE0,GL_TEXTURE_2D,tt,0);
     double sum=0,top=0;int cnt=0,warm=16,k,all=(int)((t1-t0)*fps+.5);
