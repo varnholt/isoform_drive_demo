@@ -28,10 +28,12 @@ for i in(-1,1):
     flares+=['--flare',','.join('%.4f'%x for x in iso(q))+','+c+',%.5f'%w]
 extra=['--lens','12,%.2f'%(fd*1000),'--shutter',str(1/65),'--time',str(t)]+flares
 env=dict(os.environ,SHIM_MCCOMPAT='0x800000001',EXPOSURE='2.2')
+HERE=os.path.dirname(os.path.abspath(__file__))
 t0=time.time()
-p=subprocess.run(['D:/worktrees/isoform-camera-track/build/src/cli/isoform_cli.exe','render',sc,'--out',out,'--views','side','--size',str(W),'--path-trace',N,'--exposure','2.588','--vignette','.25','--haze',os.environ.get('HAZE','.045,.043,.038,.012'),'--camera='+cam if 0 else '--camera',cam]+extra+sys.argv[6:],env=env,capture_output=True,text=True)
+p=subprocess.run([os.environ.get('ISOFORM','../isoform')+'/build/src/cli/isoform_cli.exe'  # ISOFORM: folder of the isoform sources, built
+   ,'render',sc,'--out',out,'--views','side','--size',str(W),'--path-trace',N,'--exposure','2.588','--vignette','.25','--haze',os.environ.get('HAZE','.045,.043,.038,.012'),'--camera='+cam if 0 else '--camera',cam]+extra+sys.argv[6:],env=env,capture_output=True,text=True)
 print(p.stdout[-900:],p.stderr[-300:],'isoform %.0fs'%(time.time()-t0))
-subprocess.run([sys.executable,'D:/git/autobahn_64k/render.py','D:/git/autobahn_64k/tunnel.frag',out+'/demo.png',str(W),str(H),N,str(t)],env=env)
+subprocess.run([sys.executable,HERE+'/render.py',HERE+'/tunnel.frag',out+'/demo.png',str(W),str(H),N,str(t)],env=env)
 from PIL import Image
 import numpy as np
 A=Image.open(out+'/iso_side.png').convert('RGB');B=Image.open(out+'/demo.png').convert('RGB')

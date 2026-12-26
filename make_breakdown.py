@@ -1,6 +1,8 @@
-import sys,json,runpy
-out=sys.argv[1];sys.argv=['x','D:/git/autobahn_64k/isoform_test/tmp.isoform']
-G=runpy.run_path('D:/git/autobahn_64k/make_isoform_scene.py');node,basic,glow,car,layers=(G[k] for k in('node','basic','glow','car','layers'))
+import sys,json,runpy,os,tempfile
+HERE=os.path.dirname(os.path.abspath(__file__));TMP=os.path.join(tempfile.gettempdir(),'drive_tmp.isoform')
+ISOFORM=os.environ.get('ISOFORM',HERE+'/../isoform') # folder of the isoform sources
+out=sys.argv[1];sys.argv=['x',TMP]
+G=runpy.run_path(HERE+'/make_isoform_scene.py');node,basic,glow,car,layers=(G[k] for k in('node','basic','glow','car','layers'))
 n=[0]
 def tr(pos=(0,0,0),rot=(0,0,0)):return{"position":list(pos),"rotation_degrees":list(rot),"scale":[1,1,1]}
 def obj(kind,name,pos,rot,op,mods,**k):
@@ -58,6 +60,6 @@ tun=grp("Tunnel cutaway",[box("Road",9900,L,100,asph,(0,0,-100),space=W),box("Ke
  grp("Jet fan",[tube("Casing",330,280,1800,steel,(0,0,0)),cyl("Motor",110,900,steel,(0,0,450),f=40),grp("Blades",[box("Blade",190,60,12,steel,(190,0,850),(35,0,0),f=3)],mods=rad(7))],(-4350,-2100,4350),(90,0,0)),
  grp("Lamps",[box("Left tube",150,1240,60,lamp,(-170,0,0)),box("Right tube",150,1240,60,lamp,(170,0,0))],(-2450,0,4940),mods=grid((2,2,1),(2300,5000,1000))),
  grp("Escape sign",[box("Plate",180,800,400,glow((.033,1,.3),1.5),(0,0,0),f=10),box("Bar",190,520,100,glow((1,1,1),2.),(0,0,150),f=5),box("Arrow head",190,140,200,glow((1,1,1),2.),(0,-200,200),(45,0,0),f=5)],(-4800,4000,2300))],(1950,0,0))
-d=json.load(open('D:/git/autobahn_64k/isoform_test/tmp.isoform'));light=next(o for o in d['objects'] if o['kind']=='light');n[0]+=1;light['id']=n[0]
-json.dump({"format":"isoform-scene","version":json.load(open("D:/worktrees/isoform-camera-track/examples/toy_plane.isoform"))["version"],"next_id":n[0]+1,"objects":[carg,tun,light],"picture":{**d["picture"],"shutter":0.}},open(out,'w'),indent=1)
+d=json.load(open(TMP));light=next(o for o in d['objects'] if o['kind']=='light');n[0]+=1;light['id']=n[0]
+json.dump({"format":"isoform-scene","version":json.load(open(ISOFORM+"/examples/toy_plane.isoform"))["version"],"next_id":n[0]+1,"objects":[carg,tun,light],"picture":{**d["picture"],"shutter":0.}},open(out,'w'),indent=1)
 print(n[0],'objects')

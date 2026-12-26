@@ -11,7 +11,8 @@
 /final4k/
 /isoform_film/
 /isoform_test/
-/exe/ref/
+/exe/ref/*
+!/exe/ref/.gitkeep
 /music/stems/
 __pycache__/
 *.mp4
@@ -23,7 +24,10 @@ __pycache__/
 /share/
 /exe/pack.exe
 /exe/packed.h
-/exe/tunnel.*
+/exe/tunnel.min
+/exe/tunnel.map
+/exe/tunnel.tpl
+/exe/tunnel.lib
 /exe/drive.*
 /exe/demo.frag
 /exe/shader.h
@@ -36,4 +40,4 @@ __pycache__/
 /music/song_small.asm
 /music/songdata.*
 /exe/search.exe
-video/
+/video/
