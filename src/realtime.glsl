@@ -410,6 +410,9 @@ void main()
          vec3 n = nor(p, t);
          bool lit = m > 5 && m < 10;
          float ao = lit ? 1. : b == 2 ? 1. : hollow ? .45 : occ(p, n, j);
+         // the tunnel moves .95 m while the picture is taken, which blurs its reflection
+         if (b == 2 && p.y < 4.9 && (m < 2 || m == 6 || m == 9 || m == 11))
+            p.z += .95 * (j - .5);
          vec3 e = shade(p, r, t, m, n, ao, k, b == 0);
          if (b == 2)
          {
@@ -418,7 +421,7 @@ void main()
             { // lamps: how much of them this pixel sees, since they are often narrower than a pixel
                float w = wide * t + .01;
                e = vec3(.02) + WARM * 22. / h * cover(abs(abs(abs(p.x - bend(p.z)) - 2.45) - 1.15) - .17, .075, w) *
-                                   cover(mod(p.z + CZ, 5.) - 2.5, .62, w);
+                                   cover(mod(p.z + CZ, 5.) - 2.5, .62, w + .48);
             }
             else
                e /= 1. + (h - 1.) / 22. * max(e.x, max(e.y, e.z));
@@ -509,7 +512,7 @@ void main()
    vec2 u = gl_FragCoord.xy / Z.xy, R = floor(Z.xy * P.w), p = u * R - jit(P.z);
    ivec2 i = ivec2(floor(p));
    vec3 s = vec3(0), m = s, q = s, lo = vec3(9), hi = s;
-   float w = 0., near = 1e9;
+   float w = 0., near = 1e9, own = 0., least = 1., most = 0.; // own: how much of this pixel belongs to the car
    vec3 v = s;
    for (int y = -1; y < 2; y++)
       for (int x = -1; x < 2; x++)
@@ -520,6 +523,10 @@ void main()
          vec2 d = vec2(k) + .5 - p;
          float g = exp(-dot(d, d) * 2.2 / max(P.w * P.w, .3) * .6);
          s += c * g;
+         float b = texelFetch(MOVE, k, 0).z;
+         own += b * g;
+         least = min(least, b);
+         most = max(most, b);
          w += g;
          m += c;
          q += c * c;
@@ -544,7 +551,7 @@ void main()
    o = clamp(o, m - e * q, m + e * q);
    if (e < 2.)
       o = clamp(o, lo, hi);
-   O = vec4(mix(o, s, al), v.z);
+   O = vec4(mix(o, s, al), mix(clamp(textureLod(PAST, h, 0.).w, least, most), own / w, al));
    O1 = vec4(v, near);
 }
 #endif
@@ -566,18 +573,15 @@ void main()
    {
       vec2 h = n < 2 ? u : u + s * ((float(i) + j) / float(n) - .5);
       vec4 a = textureLod(BLEND, clamp(h, vec2(0), vec2(1)), 0.);
-      float g = abs(a.w - v.z) > .5 || h != clamp(h, 0., 1.) ? 0. : 1.;
+      float g = h != clamp(h, 0., 1.) ? 0. : 1. - abs(a.w - v.z);
       a.xyz = a.xyz / max(1. - max(a.x, max(a.y, a.z)), .12);
       c += a.xyz * g;
       w += g;
    }
-   if (w < .5)
-   {
-      c = textureLod(BLEND, u, 0.).xyz;
-      c /= max(1. - max(c.x, max(c.y, c.z)), .12);
-      w = 1.;
-   }
-   O1 = vec4(c / w, v.z);
+   // at the edge of the car, where a pixel belongs to both, keep the smooth picture
+   vec4 a = textureLod(BLEND, u, 0.);
+   a.xyz /= max(1. - max(a.x, max(a.y, a.z)), .12);
+   O1 = vec4(mix(c / max(w, .01), a.xyz, w < .5 ? 1. : abs(a.w - v.z)), v.z);
    O = textureLod(BLEND, u, 0.);
 }
 #endif

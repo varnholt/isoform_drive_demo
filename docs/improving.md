@@ -56,6 +56,5 @@ Both start from what is there. `search.exe` counts a little differently from `pa
 - Never run on AMD or Intel graphics, or on another computer.
 - Some competitions count 16 KB as 16,000 bytes, want a demo to end by itself, or have rules about how it was made. Read
   the rules before handing it in.
-- The outline of the mirrors is slightly jagged where the blurred wall is behind it, see pass 2 in `src/realtime.glsl`.
 - Without Cambria installed, Windows picks another font for the name and the plate.
 - Close up, the side window's reflection is slightly blocky and the car's outline slightly jagged.
