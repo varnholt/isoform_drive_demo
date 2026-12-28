@@ -30,7 +30,6 @@ float dirt(vec2 p, vec2 r)
 }
 
 vec3 ca, cu, cv, cw;
-float OZ; // how far ahead of us the overtaken car is
 float fo;
 
 // The music has 6 bars per lap: the front view (8 s) and the nose (13.33 s) fall on the first beat of a bar.
@@ -64,7 +63,6 @@ void cam(float t)
    a += .006 * vec3(sin(t * 31.0232275), sin(t * 36.9137137), 0);
    a.x += CX + bend(a.z);
    b.x += CX + bend(b.z);
-   OZ = 25. * (5.6 - c); // it does 130 km/h, we do 220: next to us at 5.6 s of every lap
    ca = a;
    fo = b.w;
    cw = normalize(b.xyz - a);
@@ -118,25 +116,22 @@ float map(vec3 p)
    z = mod(zz, 5.) - 2.5;
    float x = abs(q.x - 2.45) - 1.15;
    U(d, bx(vec3(abs(x) - .17, p.y - 4.97, z), vec3(.075, .03, .62)), 6);
-   // both cars are the same model; the nearer one counts
-   q = p - vec3(CX, 0, 0);
-   vec3 o = p + vec3(CX, 0, -OZ), room = vec3(1.2, .8, 2.7);
-   e = nocar ? 1e9 : bx(q - vec3(0, .7, 0), room);
-   z = bx(o - vec3(0, .7, 0), room);
-   other = z < e;
-   if (other)
-      e = z, q = o;
-   if (e < .3)
+   if (!nocar)
    {
-      int m = M;
-      e = car(q);
-      if (e < d)
-         d = e;
+      q = p - vec3(CX, 0, 0);
+      e = bx(q - vec3(0, .65, 0), vec3(1.2, .75, 3.));
+      if (e < .3)
+      {
+         int m = M;
+         e = car(q);
+         if (e < d)
+            d = e;
+         else
+            M = m;
+      }
       else
-         M = m;
+         d = min(d, e);
    }
-   else
-      d = min(d, e);
    return d;
 }
 
@@ -226,7 +221,7 @@ vec3 shade(vec3 p, vec3 r, float t, int m, vec3 n, float ao, out float k, bool f
 {
    vec3 q = p;
    q.x -= bend(p.z);
-   float zz = p.z + CZ, far = smoothstep(3., 25., t), cx = sign(q.x) * CX, ro = .6, f0 = .03, x = abs(q.x);
+   float zz = p.z + CZ, far = smoothstep(3., 25., t), ro = .6, f0 = .03, x = abs(q.x);
    k = 0.;
    if (m == 6)
       return WARM * 22.;
@@ -239,7 +234,7 @@ vec3 shade(vec3 p, vec3 r, float t, int m, vec3 n, float ao, out float k, bool f
    }
    if (m == 7)
    {
-      float k = tailLight(vec2(abs(q.x - cx), q.y));
+      float k = tailLight(vec2(abs(q.x - CX), q.y));
       return vec3(4., .045, .03) * (.035 + 1.5 * smoothstep(.060, .025, abs(k + .27)) + .25 * smoothstep(-.35, -.6, k) +
                                     1.2 * smoothstep(0.005, .0025, abs(q.y - .828)) * step(k, -.45));
    }
@@ -268,7 +263,7 @@ vec3 shade(vec3 p, vec3 r, float t, int m, vec3 n, float ao, out float k, bool f
       f0 = .03;
    }
    if (m == 2)
-      a = q.x < 0. ? vec3(.02, .05, .13) : vec3(.80, .17, .008), ro = .02, f0 = .07;
+      a = vec3(.80, .17, .008), ro = .02, f0 = .07;
    if (m == 3)
       a = vec3(.004), ro = 0., f0 = .07;
    if (m == 13)
@@ -296,8 +291,8 @@ vec3 shade(vec3 p, vec3 r, float t, int m, vec3 n, float ao, out float k, bool f
    if (m == 10)
       a = vec3(0.3), ro = .35, f0 = .35;
    if (m == 12)
-      a = q.x < cx - .225 ? vec3(.01, .05, .4)
-                          : vec3(.7 - (q.x < 0. ? 0. : .68) * textureLod(NAME,
+      a = q.x < CX - .225 ? vec3(.01, .05, .4)
+                          : vec3(.7 - .68 * textureLod(NAME,
                                                        vec2((q.x - CX) * 2500. + 520., (q.y - .485) * 1330. + 226.) /
                                                            vec2(2048, 512),
                                                        log2(t))
@@ -410,7 +405,7 @@ void main()
             t0 = t;
             p0 = p;
             m0 = m;
-            own = abs(p.z) < 2.7 && p.x - bend(p.z) > 0. && (m > 1 && m != 6 && m != 9 && m != 11 && (m != 10 || p.y < 1.6));
+            own = abs(p.z) < 2.7 && (m > 1 && m != 6 && m != 9 && m != 11 && (m != 10 || p.y < 1.6));
          }
          vec3 n = nor(p, t);
          bool lit = m > 5 && m < 10;
@@ -458,7 +453,7 @@ void main()
       r = rr;
    }
    // where was this point one picture ago?
-   float cz = CZ, oz = OZ, s = p0.x - bend(p0.z);
+   float cz = CZ, s = p0.x - bend(p0.z);
    vec2 now = proj(p0);
    vec3 p1 = p0;
    float dn = dot(p0 - ca, cw);
@@ -467,7 +462,7 @@ void main()
    if (adv < 0.)
       adv += LOOP;
    if (!own)
-      p0.z += adv * (s < -.8 && s > -3. && abs(p0.z - oz) < 2.4 && p0.y > .02 ? .404 : 1.); // the other car follows us
+      p0.z += adv;
    else
    { // wheels turn
       float a = adv * SPIN, z = 1.39 * sign(p0.z);
