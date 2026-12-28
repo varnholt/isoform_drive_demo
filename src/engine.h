@@ -6,12 +6,8 @@
 #include <dwmapi.h>
 #include "opengl.h"
 #include <mmsystem.h>
-#ifdef PLAIN_TEXT
-#include "picture_code.h" // made by the build. Crinkler packs the whole program, so this stays plain text
-#else
 #include "packed.h" // made by the build: the notes and the picture code, packed into one lump
 #include "unpack.h"
-#endif
 #include "song.h" // made by the build: the synthesizer
 
 // laptops with two graphics chips: ask for the fast one
@@ -34,11 +30,6 @@ static int W, H;
 static float scale = FINEST_SCALE;
 static GLuint programs[PASS_COUNT], targets[PASS_COUNT];
 
-#ifdef PLAIN_TEXT
-static void unpackAll(void)
-{
-}
-#else
 extern unsigned char su_data[SONG_SIZE]; // where the synthesizer expects the notes
 
 #define LOOK_BACK 8 // the unpacker looks at up to eight characters before the current one
@@ -54,7 +45,6 @@ static void unpackAll(void)
       su_data[i] = text[LOOK_BACK + i];
 }
 static const char *const pictureCode = (char *)text + LOOK_BACK + SONG_SIZE;
-#endif
 
 // Cambria is the font of the original logo and comes with Windows. The letters stand 0.3 of their size apart, as there.
 // realtime.glsl knows where in the texture both lines are: change them together.
@@ -91,6 +81,11 @@ static void loadOpenGL(void)
       *function++ = (void *)wglGetProcAddress(name);
       while (*name)
          name++;
+   }
+   if (!gl.glCreateShaderProgramv)
+   {
+      MessageBoxA(0, "This needs a graphics card with OpenGL 4.3.", "Drive", MB_ICONERROR);
+      ExitProcess(1);
    }
 }
 

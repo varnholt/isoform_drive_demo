@@ -1,4 +1,4 @@
-// The small program: full screen with music, Esc closes it. Does without the standard library.
+// The small program: full screen with music, Esc or Alt+F4 closes it. Does without the standard library.
 #include "engine.h"
 #include "music.h"
 
@@ -17,6 +17,19 @@ static HDC openFullScreen(void)
    return dc;
 }
 
+static void handleKeys(void)
+{
+   MSG m;
+   while (PeekMessageA(&m, 0, 0, 0, PM_REMOVE))
+   {
+      int isEscape = (m.message == WM_KEYDOWN) && (m.wParam == VK_ESCAPE);
+      int isAltF4 = (m.message == WM_SYSKEYDOWN) && (m.wParam == VK_F4);
+      if (isEscape || isAltF4)
+         ExitProcess(0);
+      DispatchMessageA(&m);
+   }
+}
+
 void start(void)
 {
    unpackAll();
@@ -24,13 +37,11 @@ void start(void)
    HDC dc = openFullScreen();
    initPicture();
    disableDriverWait();
-   while (!GetAsyncKeyState(VK_ESCAPE))
+   for (;;)
    {
-      MSG message;
-      PeekMessageA(&message, 0, 0, 0, PM_REMOVE); // or Windows thinks the program hangs
+      handleKeys();
       moveClock();
       drawLive(timeNow, timeBefore);
       showPicture(dc);
    }
-   ExitProcess(0);
 }

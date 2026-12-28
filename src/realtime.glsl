@@ -30,6 +30,7 @@ float dirt(vec2 p, vec2 r)
 }
 
 vec3 ca, cu, cv, cw;
+float OZ; // how far ahead of us the overtaken car is
 float fo;
 
 // The music has 6 bars per lap: the front view (8 s) and the nose (13.33 s) fall on the first beat of a bar.
@@ -63,6 +64,7 @@ void cam(float t)
    a += .006 * vec3(sin(t * 31.0232275), sin(t * 36.9137137), 0);
    a.x += CX + bend(a.z);
    b.x += CX + bend(b.z);
+   OZ = 25. * (5.6 - c); // it does 130 km/h, we do 220: next to us at 5.6 s of every lap
    ca = a;
    fo = b.w;
    cw = normalize(b.xyz - a);
@@ -90,6 +92,19 @@ float ign(vec2 p)
 #if PASS == 0
 bool nocar = false;
 
+// The overtaken car, an ordinary saloon: seen only in passing, so it stays simple
+float saloon(vec3 p)
+{
+   p.x = abs(p.x);
+   float d = 1e9;
+   U(d, bx(p - vec3(0, .55, 0), vec3(.76 - .1 * abs(p.y - .6), .24, 2.1 - .3 * p.x * p.x)) - .13, p.y < .42 ? 4 : 10);
+   U(d, (bx(vec3(p.x + .4 * p.y, p.y - 1.1, abs(p.z + .25) + 1.3 * p.y), vec3(1.05, .27, 2.55)) - .07) * .55, 3);
+   U(d, max(length(vec2(abs(p.z) - 1.35, p.y - .33)) - .33, abs(p.x - .78) - .12), 15);
+   U(d, bx(p - vec3(.62, .72, 2.1), vec3(.17, .05, .06)), 8);
+   U(d, bx(p - vec3(.62, .74, -2.1), vec3(.19, .05, .06)), 22);
+   return d;
+}
+
 float map(vec3 p)
 { // everything but road and ceiling, which are solved exactly
    M = 0;
@@ -116,6 +131,19 @@ float map(vec3 p)
    z = mod(zz, 5.) - 2.5;
    float x = abs(q.x - 2.45) - 1.15;
    U(d, bx(vec3(abs(x) - .17, p.y - 4.97, z), vec3(.075, .03, .62)), 6);
+   q = p - vec3(-CX, 0, OZ);
+   e = bx(q - vec3(0, .7, 0), vec3(1., .8, 2.4));
+   if (e < .3)
+   {
+      int m = M;
+      e = saloon(q);
+      if (e < d)
+         d = e;
+      else
+         M = m;
+   }
+   else
+      d = min(d, e);
    if (!nocar)
    {
       q = p - vec3(CX, 0, 0);
@@ -227,6 +255,8 @@ vec3 shade(vec3 p, vec3 r, float t, int m, vec3 n, float ao, out float k, bool f
       return WARM * 22.;
    if (m == 8)
       return vec3(9., 10., 12.);
+   if (m == 22)
+      return vec3(4., .045, .03);
    if (m == 9)
    {
       vec2 u = vec2(abs(mod(zz, 45.) - 12.), q.y - 2.5);
@@ -405,10 +435,10 @@ void main()
             t0 = t;
             p0 = p;
             m0 = m;
-            own = abs(p.z) < 2.7 && (m > 1 && m != 6 && m != 9 && m != 11 && (m != 10 || p.y < 1.6));
+            own = abs(p.z) < 2.7 && p.x - bend(p.z) > 0. && (m > 1 && m != 6 && m != 9 && m != 11 && (m != 10 || p.y < 1.6));
          }
          vec3 n = nor(p, t);
-         bool lit = m > 5 && m < 10;
+         bool lit = m > 5 && m < 10 || m > 21;
          float ao = lit ? 1. : b == 2 ? 1. : hollow ? .45 : occ(p, n, j);
          vec3 e = shade(p, r, t, m, n, ao, k, b == 0);
          if (b == 2)
@@ -453,7 +483,7 @@ void main()
       r = rr;
    }
    // where was this point one picture ago?
-   float cz = CZ, s = p0.x - bend(p0.z);
+   float cz = CZ, oz = OZ, s = p0.x - bend(p0.z);
    vec2 now = proj(p0);
    vec3 p1 = p0;
    float dn = dot(p0 - ca, cw);
@@ -462,7 +492,7 @@ void main()
    if (adv < 0.)
       adv += LOOP;
    if (!own)
-      p0.z += adv;
+      p0.z += adv * (s < -.8 && s > -3. && abs(p0.z - oz) < 2.4 && p0.y > .02 ? .404 : 1.); // the other car follows us
    else
    { // wheels turn
       float a = adv * SPIN, z = 1.39 * sign(p0.z);
