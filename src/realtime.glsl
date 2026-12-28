@@ -19,7 +19,7 @@ const float SPEED = 61.875, LOOP = 990.; // one lap of 16 s: everything in the t
 // noise that repeats: r is the number of cells per lap, or a huge number where it need not repeat
 float tile(vec2 p, vec2 r)
 {
-   vec2 i = floor(p), f = p - i, a = mod(i, r), b = mod(i + 1., r);
+   vec2 f = fract(p), a = mod(p - f, r), b = mod(p - f + 1., r);
    f *= f * (3. - 2. * f);
    return mix(mix(hash(a), hash(vec2(b.x, a.y)), f.x), mix(hash(vec2(a.x, b.y)), hash(b), f.x), f.y);
 }
@@ -171,7 +171,7 @@ vec3 nor(vec3 p, float t)
    vec3 n = vec3(0);
    for (int i = 0; i < 4; i++)
    {
-      vec3 e = vec3(i & 1, i >> 1, ((i >> 1) ^ i) & 1) * 2. - 1.;
+      vec3 e = vec3(i & 1, i >> 1, i % 3 > 0) * 2. - 1.;
       n += e * map(p + e * h);
    }
    return normalize(n);
@@ -194,11 +194,18 @@ float occ(vec3 p, vec3 n, float j)
 
 uint S;
 
+// how much of a lamp in direction l a rough surface mirrors
+float shine(vec3 n, vec3 l, vec3 r, float a)
+{
+   float u = dot(n, normalize(l - r));
+   u = u * u * (a - 1.) + 1.;
+   return a / (u * u) / max(.15, dot(n, -r));
+}
+
 float R1()
 {
-   S = S * 747796405u + 2891336453u;
-   uint w = ((S >> ((S >> 28) + 4u)) ^ S) * 277803737u;
-   return float((w >> 22) ^ w) / 4294967295.;
+   S = S * 747796405u + 1u;
+   return float(S ^ S >> 15) / 4294967296.;
 }
 
 vec3 ball()
@@ -313,15 +320,10 @@ vec3 shade(vec3 p, vec3 r, float t, int m, vec3 n, float ao, out float k, bool f
             pick2 = l * sqrt(d2);
       }
       if (ro > .1 && m != 1)
-      {
-         vec3 h = normalize(l - r);
-         float u = dot(n, h);
-         u = u * u * (a2 - 1.) + 1.;
-         sp += g * a2 / (u * u) * .25 / max(.15, dot(n, -r));
-      }
+         sp += g * .25 * shine(n, l, r, a2);
    }
-   c *= WARM * 22. * .37 / 3.1416;
-   sp *= WARM * 22. * .37 / 3.1416 * F;
+   c *= WARM * 2.591;
+   sp *= WARM * 2.591 * F;
    if (first)
    { // shadow of the car: look towards lamps picked by how much light they give
       int rays = m > 1 && m != 11 ? 2 : 1;
@@ -356,13 +358,10 @@ vec3 shade(vec3 p, vec3 r, float t, int m, vec3 n, float ao, out float k, bool f
    {
       float e = dot(v, v) + .06;
       vec3 l = v / sqrt(e);
-      c += vec3(1., .012, .008) * .14 * max(dot(n, l), 0.) * max(l.z, 0.) / e;
-      vec3 h = normalize(l - r);
-      float u = dot(n, h);
-      u = u * u * (a2 - 1.) + 1.;
+      vec3 red = vec3(1., .012, .008) * max(dot(n, l), 0.) * max(l.z, 0.) / e;
+      c += red * .14;
       if (ro > .1 && m != 1)
-         sp += vec3(1., .012, .008) * F * .12 * max(dot(n, l), 0.) * max(l.z, 0.) / e * a2 / (u * u) /
-               max(.15, dot(n, -r));
+         sp += red * F * .12 * shine(n, l, r, a2);
    }
    return a * c * (1. - F) + sp * ao;
 }
@@ -406,7 +405,7 @@ void main()
             t0 = t;
             p0 = p;
             m0 = m;
-            own = abs(p.z) < 2.7 && (m > 1 && m < 6 || m == 7 || m == 8 || m > 11 || m == 10 && p.y < 1.6);
+            own = abs(p.z) < 2.7 && (m > 1 && m != 6 && m != 9 && m != 11 && (m != 10 || p.y < 1.6));
          }
          vec3 n = nor(p, t);
          bool lit = m > 5 && m < 10;
@@ -537,7 +536,7 @@ void main()
    vec2 d = u * R - jit(P.z);
    d = fract(d) - .5;
    al *= mix(1., exp(-dot(d, d) * 4.) * 1.4, .7);
-   if (any(lessThan(h, vec2(0))) || any(greaterThan(h, vec2(1))))
+   if (h != clamp(h, 0., 1.))
       al = 1.;
    vec3 o = hist(h);
    float e = v.z > .5 ? mix(4., 1.5, clamp(length(v.xy * Z.xy) / 6., 0., 1.))
@@ -588,8 +587,7 @@ vec3 soft(vec2 u, float l)
 {
    vec2 s = vec2(textureSize(LIGHT, int(l))), p = u * s - .5, f = fract(p);
    p -= f;
-   vec2 a = f * f, b = a * f, w0 = (1. - f) * (1. - f) * (1. - f) / 6., w3 = b / 6., w1 = (4. - 6. * a + 3. * b) / 6.,
-        w2 = 1. - w0 - w1 - w3, g = w0 + w1, h = w2 + w3;
+   vec2 a = f * f, b = a * f, w3 = b / 6., w1 = (4. - 6. * a + 3. * b) / 6., g = w1 + (1. - f) * (1. - f) * (1. - f) / 6., h = 1. - g;
    vec2 x = (p + w1 / g - .5) / s, y = (p + 1.5 + w3 / h) / s;
    return (textureLod(LIGHT, x, l).xyz * g.x + textureLod(LIGHT, vec2(y.x, x.y), l).xyz * h.x) * g.y +
           (textureLod(LIGHT, vec2(x.x, y.y), l).xyz * g.x + textureLod(LIGHT, y, l).xyz * h.x) * h.y;
@@ -712,7 +710,7 @@ void main()
       }
    c *= 1.9 * (1. - .25 * dot(k, k));
    c = pow(clamp(c * (2.51 * c + .03) / (c * (2.43 * c + .59) + .14), 0., 1.), vec3(1. / 2.2));
-   c += (fract(sin(dot(gl_FragCoord.xy + mod(P.z, 97.) * 3.7, vec2(12.9898, 78.233))) * 43758.5453) - .5) * .022;
+   c += (hash(gl_FragCoord.xy + mod(P.z, 97.) * 3.7) - .5) * .022;
    O = vec4(c, 1);
 }
 #endif
