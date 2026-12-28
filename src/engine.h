@@ -17,7 +17,6 @@ __declspec(dllexport) const int AmdPowerXpressRequestHighPerformance = 1;
 #define FINEST_SCALE .75f // resolution of the scene, as a share of the screen; keepPace() goes lower if needed
 #define COARSEST_SCALE .35f
 #define GOAL_MS 12.5f // time for one picture: 60 a second leave 16.7 ms
-#define EXPOSURE_TIME (1.f / 65) // seconds, for the motion blur
 #define PASS_COUNT 4 // scene, blend, motion blur, finish: see realtime.glsl
 
 // Every texture stays at the place with its own number for good; realtime.glsl declares the same numbers. The first
@@ -28,6 +27,7 @@ __declspec(dllexport) const int AmdPowerXpressRequestHighPerformance = 1;
 
 static int W, H;
 static float scale = FINEST_SCALE;
+static float brightness = 1; // goes to 0 at the end
 static GLuint programs[PASS_COUNT], targets[PASS_COUNT];
 
 extern unsigned char su_data[SONG_SIZE]; // where the synthesizer expects the notes
@@ -173,7 +173,7 @@ static void endMeasuring(void)
 static void drawPicture(float time, float timeBefore, float sinceStart)
 {
    static float frame;
-   float values[2][4] = {{time, timeBefore, frame, scale}, {(float)W, (float)H, EXPOSURE_TIME, sinceStart}};
+   float values[2][4] = {{time, timeBefore, frame, scale}, {(float)W, (float)H, brightness, sinceStart}};
    for (int pass = 0; pass < PASS_COUNT; pass++)
    {
       gl.glBindFramebuffer(GL_FRAMEBUFFER, targets[pass]);

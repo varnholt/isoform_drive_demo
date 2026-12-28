@@ -17,6 +17,19 @@ static HDC openFullScreen(void)
    return dc;
 }
 
+static double timeToLeave;
+
+// fades out first; at once if nothing has been shown yet
+static void leave(void)
+{
+   if (!timeNow)
+      ExitProcess(0);
+   if (timeToLeave)
+      return;
+   timeToLeave = timeNow + FADE_SECONDS;
+   fadeMusicOut();
+}
+
 static void handleKeys(void)
 {
    MSG m;
@@ -25,8 +38,9 @@ static void handleKeys(void)
       int isEscape = (m.message == WM_KEYDOWN) && (m.wParam == VK_ESCAPE);
       int isAltF4 = (m.message == WM_SYSKEYDOWN) && (m.wParam == VK_F4);
       if (isEscape || isAltF4)
-         ExitProcess(0);
-      DispatchMessageA(&m);
+         leave();
+      else
+         DispatchMessageA(&m);
    }
 }
 
@@ -41,6 +55,12 @@ void start(void)
    {
       handleKeys();
       moveClock();
+      if (timeToLeave)
+      {
+         brightness = (float)(timeToLeave - timeNow) / FADE_SECONDS;
+         if (brightness <= 0)
+            ExitProcess(0);
+      }
       drawLive(timeNow, timeBefore);
       showPicture(dc);
    }

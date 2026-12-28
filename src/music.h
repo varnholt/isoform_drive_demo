@@ -7,6 +7,7 @@
 #define CHANNELS 2
 #define WARM_UP_PICTURES 90 // a second and a half
 #define LEAD_SECONDS 4
+#define FADE_SECONDS 1.5f // at the end
 
 static float sound[SU_BUFFER_LENGTH];
 static HWAVEOUT wave;
@@ -41,6 +42,7 @@ static void startMusic(void)
    }
 }
 
+static MMTIME position = {TIME_SAMPLES}; // what is being heard
 static double timeNow, timeBefore; // seconds since the start, now and one picture ago
 
 // Call once per picture. At first time stands still: the program draws behind a black screen, so that the graphics
@@ -50,7 +52,6 @@ static void moveClock(void)
 {
    static int pictures;
    static DWORD before;
-   static MMTIME position = {TIME_SAMPLES};
    const double ticksPerSecond = 1e7, pull = .05; // Windows 10 and 11 always count ten million a second
    int isStarted = pictures > WARM_UP_PICTURES;
    if (!isStarted && sound[SAMPLE_RATE * CHANNELS * LEAD_SECONDS] && (++pictures > WARM_UP_PICTURES))
@@ -63,4 +64,18 @@ static void moveClock(void)
    before = ticks.LowPart;
    if (!waveOutGetPosition(wave, &position, sizeof position))
       timeNow += (position.u.sample / (double)SAMPLE_RATE - timeNow) * pull;
+}
+
+// Turns down the sound that is about to be played. Leaves the Windows volume alone, which would be remembered.
+static inline void fadeMusicOut(void)
+{
+   const DWORD round = SU_BUFFER_LENGTH / 2 / CHANNELS, count = (DWORD)(FADE_SECONDS * SAMPLE_RATE);
+   for (DWORD i = 0; i < 2 * count; i++) // the second half is silence, in case the program closes a little late
+   {
+      DWORD at = position.u.sample + i;
+      if (at >= round)
+         at = round + at % round; // the second round repeats
+      for (int channel = 0; channel < CHANNELS; channel++)
+         sound[at * CHANNELS + channel] *= (i < count) ? 1 - (float)i / count : 0;
+   }
 }

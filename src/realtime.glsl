@@ -1,6 +1,6 @@
 // Passes: 0 scene, 1 blend with earlier pictures, 2 motion blur, 3 glow, flares and film look
 layout(location = 0) uniform vec4 P; // time, time of the picture before, picture number, scene scale
-layout(location = 1) uniform vec4 Z; // output width and height, exposure time, seconds since the start
+layout(location = 1) uniform vec4 Z; // output width and height, brightness, seconds since the start
 layout(binding = 0) uniform sampler2D NAME; // the team's name and the number plate, drawn by Windows
 layout(binding = 1) uniform sampler2D SCENE; // colour and distance
 layout(binding = 2) uniform sampler2D MOVE; // where each point of it was one picture ago
@@ -555,7 +555,7 @@ void main()
 {
    vec2 u = gl_FragCoord.xy / Z.xy;
    vec4 v = textureLod(MOTION, u, 0.);
-   vec2 s = v.xy * Z.z / max(P.x - P.y, 1e-4);
+   vec2 s = v.xy / 65. / max(P.x - P.y, 1e-4);
    float l = length(s * Z.xy);
    s *= min(1., Z.x * .12 / max(l, 1.));
    l = min(l, Z.x * .12);
@@ -711,6 +711,6 @@ void main()
    c *= 1.9 * (1. - .25 * dot(k, k));
    c = pow(clamp(c * (2.5 * c + .03) / (c * (2.43 * c + .59) + .14), 0., 1.), vec3(1. / 2.2));
    c += (hash(gl_FragCoord.xy + mod(P.z, 97.) * 3.7) - .5) * .022;
-   O = vec4(c, 1);
+   O = vec4(c * Z.z, 1);
 }
 #endif
