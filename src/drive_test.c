@@ -19,7 +19,7 @@
 #include "engine.h"
 #include "music.h"
 
-#define FILM_WARM_UP 16 // pictures before the first one, so that blending has settled
+#define FILM_WARM_UP 90 // pictures before the first one, so that blending has settled
 #define LONG_AFTER_START 99 // seconds: the opening is over
 #define TRACED_PICTURES 900
 
@@ -77,7 +77,7 @@ static HDC startOpenGL(HWND window)
 static int writeSong(const char *path)
 {
    double before = msNow();
-   composeSong(0);
+   su_render_song(sound);
    fprintf(stderr, "128 s of music in %.1f s\n", (msNow() - before) / 1000);
    FILE *file = fopen(path, "wb");
    if (!file)
@@ -97,16 +97,17 @@ static FILE *openFilm(const char *path)
    return stdout;
 }
 
-static GLuint createFilmTarget(void)
+static void createFilmTarget(void)
 {
-   GLuint texture, target;
+   GLuint texture;
    glGenTextures(1, &texture);
-   bindTexture(0, texture);
+   gl.glActiveTexture(GL_TEXTURE0 + TEXTURE_COUNT); // a free place
+   glBindTexture(GL_TEXTURE_2D, texture);
    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, W, H, 0, GL_RGBA, GL_UNSIGNED_BYTE, 0);
-   gl.glGenFramebuffers(1, &target);
-   gl.glBindFramebuffer(GL_FRAMEBUFFER, target);
-   gl.glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texture, 0);
-   return target;
+   gl.glGenFramebuffers(1, &targets[PASS_COUNT - 1]);
+   gl.glBindFramebuffer(GL_FRAMEBUFFER, targets[PASS_COUNT - 1]);
+   gl.glFramebufferTexture(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, texture, 0);
+   gl.glActiveTexture(GL_TEXTURE0 + LIGHT);
 }
 
 static void writePicture(FILE *file, unsigned char *pixels)
@@ -122,7 +123,7 @@ static int renderFilm(float from, float to, float fps, const char *path)
    int count = (int)((to - from) * fps + .5);
    FILE *file = openFilm(path);
    unsigned char *pixels = malloc(W * H * 3);
-   GLuint target = createFilmTarget();
+   createFilmTarget();
    double sum = 0, slowest = 0;
    fprintf(stderr, "%s\n", glGetString(GL_RENDERER));
    glPixelStorei(GL_PACK_ALIGNMENT, 1);
@@ -133,7 +134,7 @@ static int renderFilm(float from, float to, float fps, const char *path)
       double before = msNow();
       if (!isScaleFixed)
          keepPace();
-      drawPicture(time, time - 1 / fps, target, hasIntro ? sinceStart : LONG_AFTER_START);
+      drawPicture(time, time - 1 / fps, hasIntro ? sinceStart : LONG_AFTER_START);
       if (!isScaleFixed)
          endMeasuring();
       glFinish();
@@ -191,35 +192,24 @@ static void handleMessages(void)
    }
 }
 
-static void runLive(HWND window, HDC dc, int isSilent)
+static void runLive(HWND window, HDC dc)
 {
-   int isTraced = getenv("TRACE") != 0, hasMusic = 0, isStarted = 0;
-   double clock = msNow(), time = 0;
+   int isTraced = getenv("TRACE") != 0;
+   double clock = msNow();
    for (;;)
    {
       handleMessages();
-      double now = msNow(), sinceLast = now - clock, timeBefore = time;
-      time += sinceLast / 1000;
+      double now = msNow(), sinceLast = now - clock;
       clock = now;
-      if (!isStarted)
-      {
-         time = timeBefore = 0;
-         if (isSilent || countUntilReady())
-         {
-            isStarted = 1;
-            hasMusic = !isSilent && startMusic();
-            clock = msNow();
-         }
-      }
-      if (hasMusic)
-         time = followMusic(time, timeBefore, updateSecondsHeard());
-      drawLive(time, timeBefore);
+      moveClock();
+      drawLive(timeNow, timeBefore);
       double drawing = msNow() - now;
       showPicture(dc);
-      if (isTraced && isStarted)
-         tracePicture(time, sinceLast, (time - timeBefore) * 1000, hasMusic ? (updateSecondsHeard() - time) * 1000 : 0,
-                      drawing);
-      showSpeed(window, time);
+      MMTIME position = {TIME_SAMPLES};
+      double heard = waveOutGetPosition(wave, &position, sizeof position) ? timeNow : position.u.sample / 44100.;
+      if (isTraced && (timeNow > 0))
+         tracePicture(timeNow, sinceLast, (timeNow - timeBefore) * 1000, (heard - timeNow) * 1000, drawing);
+      showSpeed(window, timeNow);
    }
 }
 
@@ -239,8 +229,10 @@ int main(int count, char **arguments)
       fprintf(stderr, "unknown arguments, see the top of src/drive_test.c\n");
       return 1;
    }
-   if (!isFilm && !isSilent)
-      CreateThread(0, 1 << 20, composeSong, 0, 0, 0);
+   if (isSilent)
+      sound[SAMPLE_RATE * CHANNELS * LEAD_SECONDS] = 1; // pretend it is ready
+   else if (!isFilm)
+      composeSong();
    SetProcessDPIAware();
    W = isFilm ? atoi(arguments[5]) : isWindow ? 1280 : GetSystemMetrics(SM_CXSCREEN);
    H = isFilm ? atoi(arguments[6]) : isWindow ? 720 : GetSystemMetrics(SM_CYSCREEN);
@@ -252,6 +244,6 @@ int main(int count, char **arguments)
    if (isFilm)
       return renderFilm((float)atof(arguments[2]), (float)atof(arguments[3]), (float)atof(arguments[4]), arguments[7]);
    disableDriverWait();
-   runLive(window, dc, isSilent);
+   runLive(window, dc);
    return 0;
 }

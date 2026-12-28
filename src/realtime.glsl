@@ -1,10 +1,13 @@
 // Passes: 0 scene, 1 blend with earlier pictures, 2 motion blur, 3 glow, flares and film look
 layout(location = 0) uniform vec4 P; // time, time of the picture before, picture number, scene scale
-layout(location = 1) uniform vec4 Z; // output width and height, exposure time, reset
-layout(binding = 0) uniform sampler2D A;
-layout(binding = 1) uniform sampler2D B;
-layout(binding = 2) uniform sampler2D C;
-layout(binding = 3) uniform sampler2D NAME; // the team's name, drawn by Windows
+layout(location = 1) uniform vec4 Z; // output width and height, exposure time, seconds since the start
+layout(binding = 0) uniform sampler2D NAME; // the team's name and the number plate, drawn by Windows
+layout(binding = 1) uniform sampler2D SCENE; // colour and distance
+layout(binding = 2) uniform sampler2D MOVE; // where each point of it was one picture ago
+layout(binding = 3) uniform sampler2D BLEND; // mixed with the pictures before
+layout(binding = 4) uniform sampler2D MOTION;
+layout(binding = 5) uniform sampler2D PAST; // BLEND of the picture before
+layout(binding = 6) uniform sampler2D LIGHT; // finished light with smaller copies of itself
 layout(location = 0) out vec4 O;
 layout(location = 1) out vec4 O1;
 const float SPIN =
@@ -478,7 +481,6 @@ void main()
 #endif
 
 #if PASS == 1
-// A: scene colour and distance, B: motion, C: the result so far
 vec3 enc(vec3 c)
 {
    return c / (1. + max(c.x, max(c.y, c.z)));
@@ -495,10 +497,10 @@ vec3 hist(vec2 u)
    vec2 w0 = f * (-.5 + f * (1. - .5 * f)), w1 = 1. + f * f * (-2.5 + 1.5 * f), w2 = f * (.5 + f * (2. - 1.5 * f)),
         w3 = f * f * (-.5 + .5 * f), w = w1 + w2;
    vec2 a = (c - 1.) / s, b = (c + w2 / w) / s, d = (c + 2.) / s;
-   vec3 r = textureLod(C, b, 0.).xyz * w.x * w.y;
+   vec3 r = textureLod(PAST, b, 0.).xyz * w.x * w.y;
    float q = w.x * w.y;
-   r += textureLod(C, vec2(b.x, a.y), 0.).xyz * w.x * w0.y + textureLod(C, vec2(b.x, d.y), 0.).xyz * w.x * w3.y +
-        textureLod(C, vec2(a.x, b.y), 0.).xyz * w0.x * w.y + textureLod(C, vec2(d.x, b.y), 0.).xyz * w3.x * w.y;
+   r += textureLod(PAST, vec2(b.x, a.y), 0.).xyz * w.x * w0.y + textureLod(PAST, vec2(b.x, d.y), 0.).xyz * w.x * w3.y +
+        textureLod(PAST, vec2(a.x, b.y), 0.).xyz * w0.x * w.y + textureLod(PAST, vec2(d.x, b.y), 0.).xyz * w3.x * w.y;
    q += w.x * (w0.y + w3.y) + w.y * (w0.x + w3.x);
    return max(r / q, 0.);
 }
@@ -514,7 +516,7 @@ void main()
       for (int x = -1; x < 2; x++)
       {
          ivec2 k = clamp(i + ivec2(x, y), ivec2(0), ivec2(R) - 1);
-         vec4 a = texelFetch(A, k, 0);
+         vec4 a = texelFetch(SCENE, k, 0);
          vec3 c = enc(a.xyz);
          vec2 d = vec2(k) + .5 - p;
          float g = exp(-dot(d, d) * 2.2 / max(P.w * P.w, .3) * .6);
@@ -525,7 +527,7 @@ void main()
          lo = min(lo, c);
          hi = max(hi, c);
          if (a.w < near)
-            near = a.w, v = texelFetch(B, k, 0).xyz;
+            near = a.w, v = texelFetch(MOVE, k, 0).xyz;
       }
    s /= w;
    m /= 9.;
@@ -535,7 +537,7 @@ void main()
    vec2 d = u * R - jit(P.z);
    d = fract(d) - .5;
    al *= mix(1., exp(-dot(d, d) * 4.) * 1.4, .7);
-   if (Z.w > 0. || any(lessThan(h, vec2(0))) || any(greaterThan(h, vec2(1))))
+   if (any(lessThan(h, vec2(0))) || any(greaterThan(h, vec2(1))))
       al = 1.;
    vec3 o = hist(h);
    float e = v.z > .5 ? mix(4., 1.5, clamp(length(v.xy * Z.xy) / 6., 0., 1.))
@@ -549,11 +551,11 @@ void main()
 #endif
 
 #if PASS == 2
-// A: blended picture (packed), B: motion
+// also keeps a copy of the blended picture for the next round
 void main()
 {
    vec2 u = gl_FragCoord.xy / Z.xy;
-   vec4 v = textureLod(B, u, 0.);
+   vec4 v = textureLod(MOTION, u, 0.);
    vec2 s = v.xy * Z.z / max(P.x - P.y, 1e-4);
    float l = length(s * Z.xy);
    s *= min(1., Z.x * .12 / max(l, 1.));
@@ -564,7 +566,7 @@ void main()
    for (int i = 0; i < n; i++)
    {
       vec2 h = n < 2 ? u : u + s * ((float(i) + j) / float(n) - .5);
-      vec4 a = textureLod(A, clamp(h, vec2(0), vec2(1)), 0.);
+      vec4 a = textureLod(BLEND, clamp(h, vec2(0), vec2(1)), 0.);
       float g = abs(a.w - v.z) > .5 || h != clamp(h, 0., 1.) ? 0. : 1.;
       a.xyz = a.xyz / max(1. - max(a.x, max(a.y, a.z)), .12);
       c += a.xyz * g;
@@ -572,25 +574,25 @@ void main()
    }
    if (w < .5)
    {
-      c = textureLod(A, u, 0.).xyz;
+      c = textureLod(BLEND, u, 0.).xyz;
       c /= max(1. - max(c.x, max(c.y, c.z)), .12);
       w = 1.;
    }
-   O = vec4(c / w, v.z);
+   O1 = vec4(c / w, v.z);
+   O = textureLod(BLEND, u, 0.);
 }
 #endif
 
 #if PASS == 3
-// A: finished light with smaller copies of itself
 vec3 soft(vec2 u, float l)
 {
-   vec2 s = vec2(textureSize(A, int(l))), p = u * s - .5, f = fract(p);
+   vec2 s = vec2(textureSize(LIGHT, int(l))), p = u * s - .5, f = fract(p);
    p -= f;
    vec2 a = f * f, b = a * f, w0 = (1. - f) * (1. - f) * (1. - f) / 6., w3 = b / 6., w1 = (4. - 6. * a + 3. * b) / 6.,
         w2 = 1. - w0 - w1 - w3, g = w0 + w1, h = w2 + w3;
    vec2 x = (p + w1 / g - .5) / s, y = (p + 1.5 + w3 / h) / s;
-   return (textureLod(A, x, l).xyz * g.x + textureLod(A, vec2(y.x, x.y), l).xyz * h.x) * g.y +
-          (textureLod(A, vec2(x.x, y.y), l).xyz * g.x + textureLod(A, y, l).xyz * h.x) * h.y;
+   return (textureLod(LIGHT, x, l).xyz * g.x + textureLod(LIGHT, vec2(y.x, x.y), l).xyz * h.x) * g.y +
+          (textureLod(LIGHT, vec2(x.x, y.y), l).xyz * g.x + textureLod(LIGHT, y, l).xyz * h.x) * h.y;
 }
 
 float line(vec2 p, vec2 b)
@@ -657,13 +659,13 @@ vec3 flare(vec2 u, vec2 l, vec3 c, float w)
 void main()
 {
    vec2 u = gl_FragCoord.xy / Z.xy, e = (2. * gl_FragCoord.xy - Z.xy) / Z.y, k = u * 2. - 1.;
-   vec4 a = textureLod(A, u, 0.);
+   vec4 a = textureLod(LIGHT, u, 0.);
    vec3 c = a.xyz, g = vec3(0);
    if (a.w < .5)
    {
       c = g;
       for (int i = 0; i < 4; i++)
-         c += textureLod(A, u + (vec2(i & 1, i >> 1) - .5) * 1.2 / Z.xy, 0.).xyz * .25;
+         c += textureLod(LIGHT, u + (vec2(i & 1, i >> 1) - .5) * 1.2 / Z.xy, 0.).xyz * .25;
    } // the blurred background may be a touch softer
    for (float i = 2.; i < 8.; i++)
       g += soft(u, i) * vec3(1.05, 1., .95);

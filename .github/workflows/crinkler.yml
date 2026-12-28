@@ -36,6 +36,14 @@ jobs:
           echo "$CRINKLER_SHA256 *$RUNNER_TEMP/crinkler.zip" | sha256sum -c
           7z x -y -bso0 -bsp0 -o"$(cygpath -w "$RUNNER_TEMP/crinkler")" "$(cygpath -w "$RUNNER_TEMP/crinkler.zip")"
           find "$RUNNER_TEMP/crinkler" -iname "*.exe"
+      - name: Put Microsoft's compiler on the path
+        shell: cmd
+        run: |
+          for /f "delims=" %%i in ('"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath') do call "%%i\VC\Auxiliary\Build\vcvarsall.bat" x64_x86
+          echo INCLUDE=%INCLUDE%>> %GITHUB_ENV%
+          where cl > cl.txt
+          for /f "delims=" %%c in (cl.txt) do echo %%~dpc>> %GITHUB_PATH%
+          del cl.txt
       - name: Build
         run: |
           export CRINKLER=$(find "$RUNNER_TEMP/crinkler" -iname "crinkler.exe" | grep -i 64 | head -1)
@@ -43,6 +51,7 @@ jobs:
           kit=$(ls -d "/c/Program Files (x86)/Windows Kits/10/Lib/"*/um/x86 | tail -1)
           export SDK_LIBS=$(cygpath -w "$kit")
           bash build_crinkler.sh
+          sed 's/^/- /' build/sizes.txt >> "$GITHUB_STEP_SUMMARY"
           echo "drive_crinkler.exe: $(stat -c %s build/drive_crinkler.exe) bytes" >> "$GITHUB_STEP_SUMMARY"
       - name: Ask Windows Defender
         shell: pwsh

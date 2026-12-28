@@ -1,16 +1,8 @@
-// The small program: full screen with music, Esc or Alt+F4 closes it. Does without the standard library.
+// The small program: full screen with music, Esc closes it. Does without the standard library.
 #include "engine.h"
 #include "music.h"
 
 int _fltused; // the compiler wants this name to exist where floating point is used
-
-static double secondsNow(void)
-{
-   LARGE_INTEGER ticks, perSecond;
-   QueryPerformanceCounter(&ticks);
-   QueryPerformanceFrequency(&perSecond);
-   return (double)ticks.QuadPart / perSecond.QuadPart;
-}
 
 static HDC openFullScreen(void)
 {
@@ -25,47 +17,20 @@ static HDC openFullScreen(void)
    return dc;
 }
 
-static void handleKeys(void)
-{
-   MSG m;
-   while (PeekMessageA(&m, 0, 0, 0, PM_REMOVE))
-   {
-      int isEscape = (m.message == WM_KEYDOWN) && (m.wParam == VK_ESCAPE);
-      int isAltF4 = (m.message == WM_SYSKEYDOWN) && (m.wParam == VK_F4);
-      if (isEscape || isAltF4 || (m.message == WM_QUIT))
-         ExitProcess(0);
-      DispatchMessageA(&m);
-   }
-}
-
 void start(void)
 {
    unpackAll();
-   CreateThread(0, 1 << 20, composeSong, 0, 0, 0);
+   composeSong();
    HDC dc = openFullScreen();
    initPicture();
    disableDriverWait();
-   int hasMusic = 0, isStarted = 0;
-   double clock = secondsNow(), time = 0;
-   for (;;)
+   while (!GetAsyncKeyState(VK_ESCAPE))
    {
-      handleKeys();
-      double now = secondsNow(), timeBefore = time;
-      time += now - clock;
-      clock = now;
-      if (!isStarted)
-      {
-         time = timeBefore = 0;
-         if (countUntilReady())
-         {
-            isStarted = 1;
-            hasMusic = startMusic();
-            clock = secondsNow();
-         }
-      }
-      if (hasMusic)
-         time = followMusic(time, timeBefore, updateSecondsHeard());
-      drawLive(time, timeBefore);
+      MSG message;
+      PeekMessageA(&message, 0, 0, 0, PM_REMOVE); // or Windows thinks the program hangs
+      moveClock();
+      drawLive(timeNow, timeBefore);
       showPicture(dc);
    }
+   ExitProcess(0);
 }
