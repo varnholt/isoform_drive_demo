@@ -57,4 +57,4 @@ Both start from what is there. `search.exe` counts a little differently from `pa
 - Some competitions count 16 KB as 16,000 bytes, want a demo to end by itself, or have rules about how it was made. Read
   the rules before handing it in.
 - Without Cambria installed, Windows picks another font for the name and the plate.
-- Close up, the side window's reflection is slightly blocky and the car's outline slightly jagged.
+- Close up, the outline is still slightly jagged where the car moves fast through the picture.
