@@ -18,7 +18,6 @@ BASE="-m32 -ffp-contract=off -Isrc -Ibuild $WARN -DCRINKLER -fno-builtin -fno-st
 BASE="$BASE -fno-asynchronous-unwind-tables -mno-stack-arg-probe -fomit-frame-pointer -ffunction-sections -fdata-sections"
 clang $BASE -Oz -msse2 -c src/drive.c -o build/v_clang_sse.obj
 clang $BASE -Oz -mno-sse -c src/drive.c -o build/v_clang_x87.obj
-clang $BASE -Oz -msse2 -mno-push-args -c src/drive.c -o build/v_clang_nopush.obj
 clang $BASE -Os -msse2 -c src/drive.c -o build/v_clang_os.obj
 if command -v cl >/dev/null; then
    MS="/nologo /c /DCRINKLER /Isrc /Ibuild /GS- /Gs9999999 /fp:fast /Zl /Gy /Gw /TC src/drive.c"
