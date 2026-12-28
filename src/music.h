@@ -20,9 +20,12 @@ static void composeSong(void)
 // Without a sound device this does nothing and the demo runs silently.
 static void startMusic(void)
 {
-   const int frameSize = CHANNELS * sizeof(float);
-   static const WAVEFORMATEX format = {3 /* floating point */, CHANNELS, SAMPLE_RATE, SAMPLE_RATE * frameSize, frameSize,
-                                       32, 0};
+   enum
+   {
+      FRAME_SIZE = CHANNELS * sizeof(float)
+   };
+   static const WAVEFORMATEX format = {3 /* floating point */, CHANNELS, SAMPLE_RATE, SAMPLE_RATE * FRAME_SIZE,
+                                       FRAME_SIZE, 32, 0};
    waveOutOpen(&wave, WAVE_MAPPER, &format, 0, 0, CALLBACK_NULL);
    for (int i = 0; i < 2; i++)
    {
