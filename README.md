@@ -5,10 +5,7 @@
 A fast orange car in an autobahn tunnel, in real time, with a synth soundtrack, in a single Windows program of
 15,872 bytes. Runs forever.
 
-isoform is a modelling tool that describes shapes by formulas instead of triangles, and that is why so much fits into
-so little: the car, the tunnel and the driver are a few kilobytes of formulas. The scenes are in [isoform/](isoform), so
-you can open the car, take it apart and look at every piece. The build reads the driver straight from there; the car
-is the same formula in both, and the demo adds its own fast renderer, the camera, the opening and the music.
+Made with isoform: https://github.com/varnholt/isoform
 
 **Just want to see it?** Download
 [drive.exe](https://github.com/varnholt/isoform_drive_demo/releases/latest/download/drive.exe) and start it. Esc fades it out.
