@@ -6,11 +6,13 @@
 #include <dwmapi.h>
 #include "opengl.h"
 #include <mmsystem.h>
+#ifdef CRINKLER
+#include "picture_code.h" // made by the build. Crinkler packs the whole program, so this stays plain text
+#else
 #include "packed.h" // made by the build: the notes and the picture code, packed into one lump
 #include "unpack.h"
+#endif
 #include "song.h" // made by the build: the synthesizer
-
-extern unsigned char su_data[SONG_SIZE]; // where the synthesizer expects the notes
 
 // laptops with two graphics chips: ask for the fast one
 __declspec(dllexport) const DWORD NvOptimusEnablement = 1;
@@ -56,6 +58,13 @@ static void fail(const char *message)
    ExitProcess(1);
 }
 
+#ifdef CRINKLER
+static void unpackAll(void)
+{
+}
+#else
+extern unsigned char su_data[SONG_SIZE]; // where the synthesizer expects the notes
+
 #define LOOK_BACK 8 // the unpacker looks at up to eight characters before the current one
 static unsigned char text[TEXT_SIZE + LOOK_BACK + 1]; // empty places for looking back, the notes, the picture code
 
@@ -68,6 +77,8 @@ static void unpackAll(void)
    for (int i = 0; i < SONG_SIZE; i++)
       su_data[i] = text[LOOK_BACK + i];
 }
+static const char *const pictureCode = (char *)text + LOOK_BACK + SONG_SIZE;
+#endif
 
 static void clampTexture(void)
 {
@@ -122,7 +133,7 @@ static void compilePasses(void)
    char head[] = "#version 430\n#define PASS 0\n";
    for (int i = 0; i < PASS_COUNT; i++)
    {
-      const char *parts[2] = {head, (char *)text + LOOK_BACK + SONG_SIZE};
+      const char *parts[2] = {head, pictureCode};
       head[sizeof head - 3] = '0' + i;
       programs[i] = gl.glCreateShaderProgramv(GL_FRAGMENT_SHADER, 2, parts);
 #ifdef TEST

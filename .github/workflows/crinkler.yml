@@ -1,0 +1,60 @@
+# Builds the version linked by Crinkler, shows its size and asks Windows Defender about it.
+name: Crinkler
+on:
+  push:
+    branches: ["8k", "4k"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  LLVM_VERSION: 18.1.8
+  CRINKLER_URL: https://github.com/runestubbe/Crinkler/releases/download/v3.0b/crinkler30b.zip
+  CRINKLER_SHA256: 14017536cf7bbc908f607260d5be30f56d8df182a0fd8fcead750e771f40888a
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install LLVM, PyYAML and Crinkler
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/llvm-setup.exe" \
+            "https://github.com/llvm/llvm-project/releases/download/llvmorg-$LLVM_VERSION/LLVM-$LLVM_VERSION-win64.exe"
+          7z x -y -bso0 -bsp0 -o"$(cygpath -w "$RUNNER_TEMP/llvm")" "$(cygpath -w "$RUNNER_TEMP/llvm-setup.exe")" bin lib/clang
+          cygpath -w "$RUNNER_TEMP/llvm/bin" >> "$GITHUB_PATH"
+          pip install --quiet PyYAML
+          curl -sSfL -o "$RUNNER_TEMP/crinkler.zip" "$CRINKLER_URL"
+          echo "$CRINKLER_SHA256 *$RUNNER_TEMP/crinkler.zip" | sha256sum -c
+          7z x -y -bso0 -bsp0 -o"$(cygpath -w "$RUNNER_TEMP/crinkler")" "$(cygpath -w "$RUNNER_TEMP/crinkler.zip")"
+          find "$RUNNER_TEMP/crinkler" -iname "*.exe"
+      - name: Build
+        run: |
+          export CRINKLER=$(find "$RUNNER_TEMP/crinkler" -iname "crinkler.exe" | grep -i 64 | head -1)
+          [ -n "$CRINKLER" ] || CRINKLER=$(find "$RUNNER_TEMP/crinkler" -iname "crinkler.exe" | head -1)
+          kit=$(ls -d "/c/Program Files (x86)/Windows Kits/10/Lib/"*/um/x86 | tail -1)
+          export SDK_LIBS=$(cygpath -w "$kit")
+          bash build_crinkler.sh
+          echo "drive_crinkler.exe: $(stat -c %s build/drive_crinkler.exe) bytes" >> "$GITHUB_STEP_SUMMARY"
+      - name: Ask Windows Defender
+        shell: pwsh
+        run: |
+          $scanner = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe"
+          & $scanner -SignatureUpdate | Select-Object -Last 2
+          Get-MpComputerStatus | Format-List AMServiceEnabled, RealTimeProtectionEnabled, AntivirusSignatureVersion
+          & $scanner -Scan -ScanType 3 -File "$PWD\build\drive_crinkler.exe" -DisableRemediation
+          "Defender: exit code $LASTEXITCODE (0 = nothing found)" | Tee-Object -Append $env:GITHUB_STEP_SUMMARY
+          exit 0
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: crinkler_report
+          path: build/crinkler_report.html
