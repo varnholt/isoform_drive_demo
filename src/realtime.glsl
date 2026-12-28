@@ -119,7 +119,7 @@ float map(vec3 p)
    if (!nocar)
    {
       q = p - vec3(CX, 0, 0);
-      e = bx(q - vec3(0, .65, 0), vec3(1.2, .75, 2.7));
+      e = bx(q - vec3(0, .65, 0), vec3(1.2, .75, 3.));
       if (e < .3)
       {
          int m = M;
@@ -187,7 +187,7 @@ float occ(vec3 p, vec3 n, float j)
       float d = min(min(map(q), q.y), 5. - q.y);
       s += w * max(0., 1. - d / h);
       w *= .62;
-      h *= 2.05;
+      h *= 2.0;
    }
    return clamp(1. - s * .85, 0., 1.);
 }
@@ -236,7 +236,7 @@ vec3 shade(vec3 p, vec3 r, float t, int m, vec3 n, float ao, out float k, bool f
    {
       float k = tailLight(vec2(abs(q.x - CX), q.y));
       return vec3(4., .045, .03) * (.035 + 1.5 * smoothstep(.060, .025, abs(k + .27)) + .25 * smoothstep(-.35, -.6, k) +
-                                    1.2 * smoothstep(.0055, .0025, abs(q.y - .828)) * step(k, -.45));
+                                    1.2 * smoothstep(0.005, .0025, abs(q.y - .828)) * step(k, -.45));
    }
    vec3 a = vec3(.33, .31, .29), c = vec3(0), sp = vec3(0), pick = c, pick2 = c;
    float sum = 0.;
@@ -249,14 +249,14 @@ vec3 shade(vec3 p, vec3 r, float t, int m, vec3 n, float ao, out float k, bool f
           (.75 + .25 * (1. - far) * sin(p.y * 70.) * sin(zz * 60.0012464)) * smoothstep(-.6, 1.2, p.y);
       if (abs(fract(zz / 2.2) - .5) > .494)
          a *= .3;
-      ro = .42;
+      ro = 0.4;
       f0 = .12;
    }
    if (m == 1)
    {
       float h = mix(tile(vec2(q.x, zz) * 90., vec2(1e5, 89100)), .5, far),
             b = dirt(vec2(q.x, zz) * vec2(1.6, .1212121), vec2(1e5, 120));
-      a = vec3(.034, .035, .038) * (.55 + .9 * b) * (.72 + .56 * h);
+      a = vec3(.034, .035, .038) * (.55 + .9 * b) * (.72 + 0.6 * h);
       if (x < .085 || abs(x - 3.95) < .07)
          a = vec3(.62) * (.65 + .4 * h);
       ro = .5;
@@ -281,15 +281,15 @@ vec3 shade(vec3 p, vec3 r, float t, int m, vec3 n, float ao, out float k, bool f
    if (m == 14)
       a = vec3(.35, .008, .008), ro = .1;
    if (m == 15)
-      a = vec3(.018), ro = .55;
+      a = vec3(.018), ro = 0.6;
    if (m == 16)
       a = vec3(.75, .40, .01), ro = .2;
    if (m == 4)
-      a = vec3(.014), ro = .22, f0 = .045;
+      a = vec3(.014), ro = .22, f0 = 0.04;
    if (m == 5)
-      a = vec3(.045, .046, .05), ro = .38, f0 = .14;
+      a = vec3(.045, 0.05, .05), ro = .38, f0 = .14;
    if (m == 10)
-      a = vec3(.28), ro = .35, f0 = .35;
+      a = vec3(0.3), ro = .35, f0 = .35;
    if (m == 12)
       a = q.x < CX - .225 ? vec3(.01, .05, .4)
                           : vec3(.7 - .68 * textureLod(NAME,
@@ -331,11 +331,11 @@ vec3 shade(vec3 p, vec3 r, float t, int m, vec3 n, float ao, out float k, bool f
       if (sum > 0. && !hollow)
          for (int i = 0; i < rays; i++)
          {
-            vec3 l = (i < 1 ? pick : pick2) + vec3((R1() - .5) * .48, 0, (R1() - .5) * 1.24),
+            vec3 l = (i < 1 ? pick : pick2) + vec3((R1() - .5) * 0.5, 0, (R1() - .5) * 1.24),
                  o = p + n * (.004 + .0008 * t);
             float e = length(l);
             l /= e;
-            e = min(e - .1, (4.6 - o.y) / max(l.y, .01));
+            e = min(e - .1, (5. - o.y) / max(l.y, .01));
             if (carbox(o, l) && (e = min(e, leave), march(o, l, e) < e - .01))
                open -= 1. / float(rays);
          }
@@ -438,7 +438,7 @@ void main()
          }
          if (b == 0 && m == 19)
          {
-            th *= f * (1. - k) * vec3(.40, .44, .46);
+            th *= f * (1. - k) * vec3(.40, .44, 0.5);
             hollow = true;
             o = p + r * .012;
             continue;
@@ -600,12 +600,12 @@ float line(vec2 p, vec2 b)
 
 float bow(vec2 p, float h)
 {
-   return abs(max(length(vec2(max(p.x, 0.), p.y)) - h, -.22 - p.x));
+   return abs(max(length(vec2(max(p.x, 0.), p.y)) - h, -0.2 - p.x));
 } // the round part of D and R
 
 float title(vec2 p)
 { // distance to the strokes of DRIVE, 0.8 high
-   float d = min(bow(p + vec2(1.55, 0), .4), bow(p + vec2(.72, -.19), .21));
+   float d = min(bow(p + vec2(1.6, 0), .4), bow(p + vec2(.72, -.19), .21));
    d = min(d, min(line(p + vec2(.94, .4), vec2(0, .8)), line(p + vec2(.72, .02), vec2(.21, -.38))));
    d = min(d, line(p + vec2(.22, .4), vec2(0, .8)));
    d = min(d, line(vec2(abs(p.x - .36), p.y + .4), vec2(.30, .8)));
@@ -673,7 +673,7 @@ void main()
    for (float i = -1.; i < 2.; i += 2.)
    {
       if (fr > 0.)
-         c += flare(e, proj(vec3(CX + bend(2.) + i * .71, .74, 1.98)), vec3(.8, .9, 1.1), fr * .22);
+         c += flare(e, proj(vec3(CX + bend(2.) + i * .71, .74, 1.98)), vec3(.8, .9, 1.), fr * .22);
       else
          c += flare(e, proj(vec3(CX + bend(-2.) + i * .75, .825, -2.25)), vec3(1., .08, .03), -fr * .06);
    }
@@ -690,7 +690,7 @@ void main()
       vec2 g = e / (1. + .012 * s + 45. * h * h * h), p = (g - vec2(0, .13)) * 30.;
       float a = q * q * 7., w = 60. / Z.y;
       p = p * cos(a) + vec2(p.y, -p.x) * sin(a);
-      c += mix(vec3(.45, .8, 1.), vec3(.1, .22, .75), min(1., length(p) / 14.)) * smoothstep(.5, 1.4, s) *
+      c += mix(vec3(0.5, .8, 1.), vec3(.1, 0.2, .75), min(1., length(p) / 14.)) * smoothstep(.5, 1.4, s) *
            smoothstep(8., 7.3, s) *
            (1. + 4. * step(2.667, s) * exp(-4. * b) + 3. * exp(-pow(g.x * 4. + g.y - b * 5. + 10., 2.))) *
            max(smoothstep(w, -w, logo(p, q * q * 50.)),
@@ -709,7 +709,7 @@ void main()
               vec3(1., .2, .5) * .13 * smoothstep(.035, .015, h);
       }
    c *= 1.9 * (1. - .25 * dot(k, k));
-   c = pow(clamp(c * (2.51 * c + .03) / (c * (2.43 * c + .59) + .14), 0., 1.), vec3(1. / 2.2));
+   c = pow(clamp(c * (2.5 * c + .03) / (c * (2.43 * c + .59) + .14), 0., 1.), vec3(1. / 2.2));
    c += (hash(gl_FragCoord.xy + mod(P.z, 97.) * 3.7) - .5) * .022;
    O = vec4(c, 1);
 }

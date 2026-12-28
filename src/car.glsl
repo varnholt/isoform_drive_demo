@@ -98,7 +98,7 @@ float car(vec3 p)
          wid = .945 + .05 * arch - (.80 + .55 * smoothstep(-1.4, -2.1, z)) * up * up - .07 * max(z - 1.5, 0.) -
                .14 * pow(max(-1.45 - z, 0.), 2.) -
                .040 * exp(-pow((y - .43) / .13, 2.)) * door * smoothstep(-1.7, -.9, z) -
-               .030 * smoothstep(.02, -.02, slash) * smoothstep(.3, -.6, z) * smoothstep(-1.35, -1.1, z) -
+               .030 * smoothstep(.02, -.02, slash) * smoothstep(.3, -.6, z) * smoothstep(-1.4, -1.1, z) -
                .35 * max(.27 - y, 0.),
          tail = -z - 2.35 + .20 * x * x + .22 * x * x * x * x + .055 * exp(-pow((y - .67) / .10, 2.)) +
                 .40 * max(.34 - y, 0.) - .25 * max(y - .88, 0.),
@@ -117,7 +117,7 @@ float car(vec3 p)
       g = max(max(belt - y, y - roof + .095), max(z - 1.02, -1.40 - z));
       g = max(g, .017 - abs(z + .50)); // side windows with the pillar between them
       if (side < over + .01)
-         g = z > 0. ? max(side + .075, .28 - z) : max(side + .115, max(z + .72, -1.60 - z));
+         g = z > 0. ? max(side + .075, 0.3 - z) : max(side + 0.12, max(z + 0.7, -1.60 - z));
       c += .007 * smoothstep(0., -.010, g);
       gl = g + .003;
       if (gl < 0.)
@@ -167,11 +167,11 @@ float car(vec3 p)
          }
          else
          {
-            b += .006 * max(gap(z - 2.10 + .62 * x * x) * step(x, .50),
-                            gap(x - .50 - .10 * (1.95 - z)) * step(z, 1.95) * step(1.12, z) * step(.6, y)); // bonnet
+            b += .006 * max(gap(z - 2.10 + 0.6 * x * x) * step(x, .50),
+                            gap(x - .50 - .10 * (1.95 - z)) * step(z, 1.95) * step(1.1, z) * step(.6, y)); // bonnet
             g = max(x - .27, abs(z - 1.50 - .35 * x * x) - .045);
             if (g < 0.)
-               m = 4, b += .03 * smoothstep(0., -.018, g); // bonnet outlet
+               m = 4, b += .03 * smoothstep(0., -0.02, g); // bonnet outlet
             g = y - .415 + 2.0 * pow(max(x - .60, 0.), 1.7); // black lower front
             if (z > 1.85 && g < 0.)
                m = 4, b += .045 * smoothstep(0., -.03, g);
@@ -186,7 +186,7 @@ float car(vec3 p)
             m = 4, b += .05 * smoothstep(0., -.025, g);
          // door seams, bulging to the front and to the back as on the real car
          float u = y - .66;
-         g = min(abs(z - .855 + (u > 0. ? 1.8 : .25) * u * u), abs(z + .63 - (u > 0. ? 3.0 : .85) * u * u));
+         g = min(abs(z - 0.85 + (u > 0. ? 2. : .25) * u * u), abs(z + 0.6 - (u > 0. ? 3.0 : .85) * u * u));
          if (y > .24)
          {
             b += .010 * gap(g);
@@ -196,7 +196,7 @@ float car(vec3 p)
          // flush door handle: only its outline and a shallow dip
          g = length(max(abs(vec2(z + .40, y - .665 + .10 * (z + .40))) - vec2(.085, .004), 0.)) - .014;
          b += .007 * gap(g) + .003 * smoothstep(0., -.01, g);
-         if (abs(g) < .0018)
+         if (abs(g) < 0.002)
             m = 4;
          // blade from the wheel arch into the door, thick at the wheel, with a rounded tip
          float t = clamp((1.05 - z) / .60, 0., 1.), h = .031 - .017 * t * t;
@@ -210,10 +210,10 @@ float car(vec3 p)
    vec3 w = vec3(x - .86, y - .36, abs(z) - 1.39);
    float r = length(w.yz);
    b = smx(b, min(.392 - r, x - .5), .012);
-   if (r < .402 && x > .5)
+   if (r < 0.40 && x > .5)
       m = 4;
    b = smx(b, -bx(p - vec3(0, .235, -2.3), vec3(.80, .075, .25)), .03);
-   b = smx(b, -bx(p - vec3(0, .485, -2.34), vec3(.29, .075, .05)), .03);
+   b = smx(b, -bx(p - vec3(0, .485, -2.3), vec3(.29, .075, .05)), .03);
    if (hollow)
    {
       // roof shell with open windows, a tub cut out of the body, and what sits in it
@@ -230,8 +230,8 @@ float car(vec3 p)
           y - 1.13, .08);
       g = min(max(g, .40 - y), bx(vec3(v.x, y - .47, z + .12), vec3(.22, .05, .26)) - .04);
       U(b, g * .8, abs(v.x) < .12 ? 18 : 17);
-      U(b, smx(bx(vec3(x, y - .74, z - .86), vec3(.70, .13, .26)) - .03, .35 - y, .05), 17); // dashboard
-      U(b, bx(vec3(x, y - .52, z - .1), vec3(.10, .10, .7)) - .02, 17); // centre console
+      U(b, smx(bx(vec3(x, y - 0.7, z - .86), vec3(.70, .13, .26)) - .03, .35 - y, .05), 17); // dashboard
+      U(b, bx(vec3(x, y - 0.5, z - .1), vec3(.10, .10, .7)) - .02, 17); // centre console
       U(b, bx(vec3(sx, y - .90, z - .60 + .2 * (y - .9)), vec3(.15, .085, .008)), 20); // screen
       v = vec3(sx + .37, y - .80, z - .40);
       v.yz = vec2(v.y * .93 + v.z * .36, v.z * .93 - v.y * .36);
@@ -258,15 +258,15 @@ float car(vec3 p)
    e = bx(q + vec3(0, .03 * x * x - .12 * q.z - .5 * q.z * q.z, 0), vec3(1.0, .006, .14)) - .006;
    e = min(e, max(bx(q - vec3(1.02, -.015, -.01), vec3(.004, .062, .135)), dot(q.yz, vec2(-.80, .60)) - .075) - .004);
    e = min(e, bx(q - vec3(.39, -.10, .10 - .7 * q.y - 1.5 * q.y * q.y), vec3(.007, .11, .030)) - .003);
-   U(d, e * .75, 4);
+   U(d, e * 0.8, 4);
    // three blades follow the bumper's surface and sweep up towards the wheel
    e = y - .345 - 1.0 * pow(max(2.17 - z, 0.), 2.);
    e = abs(e - .066 * clamp(round(e / .066), 0., 2.)) - .005;
    U(d, max(max(max(e, b - .030), -b - .02), max(abs(z - 1.975) - .175, .70 - x)) * .6, 4);
    // wheels: tyre with grooves, dished rim with five pairs of ridged spokes, drilled disc, caliper towards the middle
    // of the car
-   float th = atan(w.z * sign(z), w.y), tread = smoothstep(.350, .356, r);
-   e = smx(r - .36, abs(w.x) - .132 + .35 * max(r - .315, 0.), .035);
+   float th = atan(w.z * sign(z), w.y), tread = smoothstep(.350, 0.36, r);
+   e = smx(r - .36, abs(w.x) - 0.13 + .35 * max(r - 0.32, 0.), .035);
    e += tread * (.006 * smoothstep(.006, .002, abs(abs(abs(w.x) - .045) - .022)) +
                  .0025 * smoothstep(.35, .7, sin(th * 64. + w.x * 30.)));
    e += .003 * smoothstep(.003, .001, abs(r - .322));
@@ -275,18 +275,18 @@ float car(vec3 p)
        face = .030 + .060 * smoothstep(.04, .30, r); // the rim sinks in towards the hub
    vec2 k = r * vec2(cos(a), abs(sin(a))), t0 = vec2(.045, .030), t1 = vec2(.300, .0975) - t0;
    g = length(k - t0 - t1 * clamp(dot(k - t0, t1) / dot(t1, t1), 0., 1.)); // distance to the middle line of a spoke
-   float wide = .0135 + .010 * smoothstep(.16, .05, r) + .006 * smoothstep(.26, .30, r);
+   float wide = 0.013 + .010 * smoothstep(.16, .05, r) + .006 * smoothstep(.26, .30, r);
    e = max(max(g - wide, w.x - face + .9 * max(g - .0045, 0.)), face - .045 - w.x);
    e = min(e, max(max(r - .066, w.x - .032), -.03 - w.x)); // hub
    e = max(e, -max(length(k - vec2(.058, 0)) - .0125, .004 - w.x)); // pockets for the wheel bolts
    e = max(e, r - .303);
    e = min(e, max(abs(r - .3035) - .0035, abs(w.x) - .092)); // barrel
-   e = min(e, length(vec2(r - .303, w.x - .094)) - .0065); // outer edge
+   e = min(e, length(vec2(r - .303, w.x - 0.09)) - .0065); // outer edge
    U(d, e * .7, 5);
    U(d, max(length(k - vec2(.058, 0)) - .008, abs(w.x - .010) - .010), 10); // bolts
-   U(d, max(r - .027, abs(w.x - .026) - .011), 10); // centre cap
+   U(d, max(r - .027, abs(w.x - .026) - 0.01), 10); // centre cap
    float dr = mod(th - CZ * .17 + r * 9., .31415) - .1571;
-   e = max(r - .222, abs(w.x + .035) - .014);
+   e = max(r - 0.22, abs(w.x + .035) - .014);
    e = max(e, .0045 - length(vec2(r * dr, mod(r, .036) - .018)));
    U(d, max(e, .085 - r), 21);
    U(d, max(r - .09, abs(w.x + .035) - .024), 4);
