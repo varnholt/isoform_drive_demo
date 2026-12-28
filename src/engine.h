@@ -6,7 +6,7 @@
 #include <dwmapi.h>
 #include "opengl.h"
 #include <mmsystem.h>
-#ifdef CRINKLER
+#ifdef PLAIN_TEXT
 #include "picture_code.h" // made by the build. Crinkler packs the whole program, so this stays plain text
 #else
 #include "packed.h" // made by the build: the notes and the picture code, packed into one lump
@@ -34,7 +34,7 @@ static int W, H;
 static float scale = FINEST_SCALE;
 static GLuint programs[PASS_COUNT], targets[PASS_COUNT];
 
-#ifdef CRINKLER
+#ifdef PLAIN_TEXT
 static void unpackAll(void)
 {
 }

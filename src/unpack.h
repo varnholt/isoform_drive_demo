@@ -1,3 +1,4 @@
+// Two sets of trust are added up: one for the bits of this character known so far, one for the character before.
 // Text packer: guesses every bit from the characters before it, several guesses at once, and learns whom to trust.
 // Packing and unpacking share step(), so both make the same guesses. Only + - * / on floats: the same on every
 // processor.
@@ -18,7 +19,7 @@ typedef struct
 } Guess;
 
 static Guess slots[24][SLOTS];
-static float trust[256][24][2], ease[4097]; // ease: turns a probability into evidence, ln(p/(1-p))
+static float trust[512][24][2], ease[4097]; // ease: turns a probability into evidence, ln(p/(1-p))
 
 static float likely(float x)
 { // and back
@@ -42,6 +43,7 @@ static void unpack(Coder *c, int size
 )
 {
    int k = 0;
+   unsigned word = 0; // stands for the letters since the last digit or sign
    for (int i = -2047; i < 2048; i++)
    {
       float e = i / 256.f;
@@ -50,7 +52,7 @@ static void unpack(Coder *c, int size
    }
    for (; k < 4097; k++)
       ease[k] = 8;
-   for (unsigned i = 0; i < 256 * 24 * 2; i++)
+   for (unsigned i = 0; i < 512 * 24 * 2; i++)
       trust[0][0][i] = START;
    c->hi = ~0u;
 #ifndef PACK
@@ -66,8 +68,11 @@ static void unpack(Coder *c, int size
          for (int b = 0; b < 8; b++)
             if (masks[m] >> b & 1)
                h = (h + c->out[at - 1 - b] + 1) * 0x2F0B4C47u, h ^= h >> 15;
+         if (masks[m] >> 8)
+            h = (h + word) * 0x2F0B4C47u, h ^= h >> 15;
          past[m] = h;
       }
+      float(*const trustBefore)[2] = trust[256 + c->out[at - 1]];
       while (ch < 256)
       {
          Guess *g[24];
@@ -79,7 +84,8 @@ static void unpack(Coder *c, int size
             float p = s->p + .5f;
             in[m][0] = s->n > 0 ? ease[(int)(p * 4095.99f)] : 0;
             in[m][1] = (p - .5f) * s->n * SURE;
-            sum += in[m][0] * trust[ch][m][0] + in[m][1] * trust[ch][m][1];
+            for (int j = 0; j < 2; j++)
+               sum += in[m][j] * (trust[ch][m][j] + trustBefore[m][j]);
          }
          sum = sum > 11 ? 11 : sum < -11 ? -11 : sum;
          float p = likely(sum);
@@ -109,7 +115,11 @@ static void unpack(Coder *c, int size
          {
             Guess *s = g[m];
             for (int j = 0; j < 2; j++)
-               trust[ch][m][j] += in[m][j] * (bit - p) * LEARN;
+               {
+               float change = in[m][j] * (bit - p) * LEARN;
+               trust[ch][m][j] += change;
+               trustBefore[m][j] += change;
+            }
             s->p += (bit - .5f - s->p) / (s->n + FIRST);
             if (s->n < LIMIT)
                s->n++;
@@ -117,5 +127,6 @@ static void unpack(Coder *c, int size
          ch = ch * 2 + bit;
       }
       c->out[at] = ch;
+      word = (ch & 64) ? (word + ch) * 0x3D4D51CBu : 0;
    }
 }

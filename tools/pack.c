@@ -70,7 +70,7 @@ static void printSettings(void)
 {
    printf("// Found by \"search\", see docs/improving.md: which of the last eight characters each guesser looks at,\n"
           "// and how quickly they learn.\n");
-   printf("static const unsigned char masks[] = {");
+   printf("static const unsigned short masks[] = {");
    for (unsigned i = 0; i < guesserCount; i++)
       printf("%s%u", i ? ", " : "", masks[i]);
    printf("};\n#define MASKS\n");
@@ -111,18 +111,18 @@ static void changeSettingsAtRandom(void)
    if (what < 3)
       *numbers[rand() % NUMBER_COUNT] *= .7f + rand() % 600 / 1000.f;
    else if ((what < 4) && (guesserCount < 20))
-      masks[guesserCount++] = rand() % 256;
+      masks[guesserCount++] = rand() % 512;
    else if ((what < 5) && (guesserCount > 4))
    {
       masks[rand() % guesserCount] = masks[guesserCount - 1];
       guesserCount--;
    }
    else if (what < 8)
-      masks[rand() % guesserCount] ^= 1 << rand() % 8;
+      masks[rand() % guesserCount] ^= 1 << rand() % 9;
    else
-      masks[rand() % guesserCount] = rand() % 256;
+      masks[rand() % guesserCount] = rand() % 512;
    LIMIT = roundf((LIMIT > 250) ? 250 : LIMIT);
-   FIRST = (FIRST < 1.05f) ? 1.05f : FIRST;
+   FIRST = (FIRST < 1.02f) ? 1.02f : FIRST;
 }
 
 static void searchSettings(int seconds, int seed)
