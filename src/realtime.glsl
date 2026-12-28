@@ -276,6 +276,8 @@ vec3 shade(vec3 p, vec3 r, float t, int m, vec3 n, float ao, out float k, bool f
       a = vec3(.55, .13, .015), ro = .5;
    if (m == 19)
       a = vec3(0), ro = 0., f0 = .05;
+   if (m == 22)
+      a = vec3(0), ro = 0., f0 = .8;
    if (m == 20)
       a = vec3(.02), ro = .05, f0 = .05;
    if (m == 14)

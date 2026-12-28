@@ -251,7 +251,7 @@ float car(vec3 p)
    // mirrors
    vec3 q = p - vec3(1.04, .985, .52);
    e = (length(q * vec3(1, 1.9, 1.35 - .5 * q.x)) - .125) * .5;
-   U(d, max(e, q.z * -.5 - .04), q.y > -.018 ? 2 : 4);
+   U(d, max(e, q.z * -.5 - .015), q.z < -.028 && e < -.006 ? 22 : q.y > -.018 ? 2 : 4); // glass at the back
    U(d, bx(p - vec3(.92, .915 + .1 * (x - .9), .53), vec3(.09, .010, .028)), 4);
    // racing parts: rear wing with end plates on struts
    q = p - vec3(0, 1.205, -2.20);

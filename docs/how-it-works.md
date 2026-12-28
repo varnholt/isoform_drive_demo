@@ -46,9 +46,9 @@ Set by the third argument of `U()`, given their colour in `shade()`:
 | 0 concrete | 6 ceiling lamp | 12 number plate | 18 orange trim inside |
 | 1 road | 7 tail light | 13 glossy black | 19 window glass |
 | 2 orange paint | 8 headlight | 14 dark red reflector | 20 screen inside |
-| 3 black glass | 9 escape sign | 15 tyre | 21 mirror glass |
+| 3 black glass | 9 escape sign | 15 tyre | 21 wheel hub |
 | 4 satin black | 10 metal | 16 brake caliper | |
-| 5 rim | 11 wall panels | 17 dark cloth | |
+| 5 rim | 11 wall panels | 17 dark cloth | 22 mirror glass |
 
 ### Lettering
 
