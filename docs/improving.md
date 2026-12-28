@@ -24,9 +24,10 @@
 
 ## Finding space
 
-The limit is 16,384 bytes and the file is exactly that long, but it grows in steps of 512. What is really left:
-`llvm-objdump -h build/drive.exe`, the size of `.text` against the next multiple of hex 200. Now: hex 3cac of 3e00,
-about 340 bytes. New picture code packs to about a third of its short form.
+The limit is 16,384 bytes. The file has 15,872, which also fits where 16 KB means 16,000. It grows in steps of 512, so
+the next step would be too much there. What is left until then:
+`llvm-objdump -h build/drive.exe`, the size of `.text` against the next multiple of hex 200. Now: hex 382c of 3a00,
+468 bytes. New picture code packs to about a third of its short form.
 
 If it gets tight, look for names and settings that pack better, a few minutes each:
 
@@ -49,12 +50,13 @@ Both start from what is there. `search.exe` counts a little differently from `pa
   ones. `SCALE=.6` holds the resolution still.
 - The driver may only use ellipsoids, capsules and mirroring; the build says so if it meets something else.
 - The second line of the lettering texture is the number plate. The opening cuts it off just below the team name.
+- The textures keep fixed places, 0 to 6, listed in `src/engine.h`. Place 6 must stay the last one made.
 - No program packers, see [how it works](how-it-works.md). `tests/check.sh` ends with a virus scan.
 
 ## Still open
 
 - Never run on AMD or Intel graphics, or on another computer.
-- Some competitions count 16 KB as 16,000 bytes, want a demo to end by itself, or have rules about how it was made. Read
+- Some competitions want a demo to end by itself, or have rules about how it was made. Read
   the rules before handing it in.
 - Without Cambria installed, Windows picks another font for the name and the plate.
 - Close up, the outline is still slightly jagged where the car moves fast through the picture.

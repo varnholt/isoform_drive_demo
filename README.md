@@ -3,7 +3,7 @@
 **A size demo based on [isoform](https://github.com/varnholt/isoform), made to show what it can do.** By Midnight Machine.
 
 A fast orange car in an autobahn tunnel, in real time, with a synth soundtrack, in a single Windows program of
-16,384 bytes. Runs forever.
+15,872 bytes. Runs forever.
 
 isoform is a modelling tool that describes shapes by formulas instead of triangles, and that is why so much fits into
 so little: the car, the tunnel and the driver are a few kilobytes of formulas. The scenes are in [isoform/](isoform), so
@@ -11,7 +11,7 @@ you can open the car, take it apart and look at every piece. The build reads the
 is the same formula in both, and the demo adds its own fast renderer, the camera, the opening and the music.
 
 **Just want to see it?** Download
-[drive.exe](https://github.com/varnholt/isoform_drive_demo/releases/latest/download/drive.exe) and start it. Esc closes it.
+[drive.exe](https://github.com/varnholt/isoform_drive_demo/releases/latest/download/drive.exe) and start it. Esc fades it out.
 Earlier steps are in [milestones](milestones). It needs
 Windows and a fairly strong graphics card with OpenGL 4.3. The screen stays black for a moment while it warms up.
 

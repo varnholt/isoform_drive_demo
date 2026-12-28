@@ -25,14 +25,14 @@ Four passes, all in `src/realtime.glsl`, each inside its `#if PASS==n`:
 | --- | --- |
 | 0 scene | follows a ray for every pixel to car, tunnel and lamps, then its reflection. Drawn coarser than the screen |
 | 1 blend | adds the pictures before, which removes grain and jagged edges, and brings it to screen size |
-| 2 motion blur | smears along each point's movement |
+| 2 motion blur | smears along each point's movement; also keeps the blended picture for the next round |
 | 3 finish | glow, lens flares, logo, title, film look |
 
 `keepPace()` in `src/engine.h` measures the graphics card and makes pass 0 finer or coarser, aiming at 12.5 ms.
 
 Short names used throughout the picture code: `P` = time, time of the picture before, picture number, scene scale;
-`Z` = screen width, height, exposure time, and an extra value (pass 1: forget the past; pass 3: seconds since the
-start). `A`, `B`, `C` are the pictures of earlier passes, `NAME` the lettering. `CZ` is how far the car has come,
+`Z` = screen width, height, brightness (for the fade at the end), seconds since the start. `SCENE`, `MOVE`,
+`BLEND`, `MOTION`, `PAST` and `LIGHT` are the pictures of earlier passes, `NAME` the lettering. `CZ` is how far the car has come,
 `CX` its lane, `M` the material of the nearest part.
 
 All positions are metres relative to the car: x to the side, y up, +z forward.
