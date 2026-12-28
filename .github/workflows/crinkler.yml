@@ -36,14 +36,12 @@ jobs:
           echo "$CRINKLER_SHA256 *$RUNNER_TEMP/crinkler.zip" | sha256sum -c
           7z x -y -bso0 -bsp0 -o"$(cygpath -w "$RUNNER_TEMP/crinkler")" "$(cygpath -w "$RUNNER_TEMP/crinkler.zip")"
           find "$RUNNER_TEMP/crinkler" -iname "*.exe"
-      - name: Put Microsoft's compiler on the path
+      - name: Find Microsoft's compiler
         shell: cmd
         run: |
           for /f "delims=" %%i in ('"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath') do call "%%i\VC\Auxiliary\Build\vcvarsall.bat" x64_x86
           echo INCLUDE=%INCLUDE%>> %GITHUB_ENV%
-          where cl > cl.txt
-          for /f "delims=" %%c in (cl.txt) do echo %%~dpc>> %GITHUB_PATH%
-          del cl.txt
+          echo MS_CL=%VCToolsInstallDir%bin\Hostx64\x86\cl.exe>> %GITHUB_ENV%
       - name: Build
         run: |
           export CRINKLER=$(find "$RUNNER_TEMP/crinkler" -iname "crinkler.exe" | grep -i 64 | head -1)
