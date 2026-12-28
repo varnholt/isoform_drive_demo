@@ -92,19 +92,6 @@ float ign(vec2 p)
 #if PASS == 0
 bool nocar = false;
 
-// The overtaken car, an ordinary saloon: seen only in passing, so it stays simple
-float saloon(vec3 p)
-{
-   p.x = abs(p.x);
-   float d = 1e9;
-   U(d, bx(p - vec3(0, .55, 0), vec3(.76 - .1 * abs(p.y - .6), .24, 2.1 - .3 * p.x * p.x)) - .13, p.y < .42 ? 4 : 10);
-   U(d, (bx(vec3(p.x + .4 * p.y, p.y - 1.1, abs(p.z + .25) + 1.3 * p.y), vec3(1.05, .27, 2.55)) - .07) * .55, 3);
-   U(d, max(length(vec2(abs(p.z) - 1.35, p.y - .33)) - .33, abs(p.x - .78) - .12), 15);
-   U(d, bx(p - vec3(.62, .72, 2.1), vec3(.17, .05, .06)), 8);
-   U(d, bx(p - vec3(.62, .74, -2.1), vec3(.19, .05, .06)), 22);
-   return d;
-}
-
 float map(vec3 p)
 { // everything but road and ceiling, which are solved exactly
    M = 0;
@@ -131,12 +118,18 @@ float map(vec3 p)
    z = mod(zz, 5.) - 2.5;
    float x = abs(q.x - 2.45) - 1.15;
    U(d, bx(vec3(abs(x) - .17, p.y - 4.97, z), vec3(.075, .03, .62)), 6);
-   q = p - vec3(-CX, 0, OZ);
-   e = bx(q - vec3(0, .7, 0), vec3(1., .8, 2.4));
+   // both cars are the same model; the nearer one counts
+   q = p - vec3(CX, 0, 0);
+   vec3 o = p + vec3(CX, 0, -OZ), room = vec3(1.2, .8, 2.7);
+   e = nocar ? 1e9 : bx(q - vec3(0, .7, 0), room);
+   z = bx(o - vec3(0, .7, 0), room);
+   other = z < e;
+   if (other)
+      e = z, q = o;
    if (e < .3)
    {
       int m = M;
-      e = saloon(q);
+      e = car(q);
       if (e < d)
          d = e;
       else
@@ -144,22 +137,6 @@ float map(vec3 p)
    }
    else
       d = min(d, e);
-   if (!nocar)
-   {
-      q = p - vec3(CX, 0, 0);
-      e = bx(q - vec3(0, .65, 0), vec3(1.2, .75, 3.));
-      if (e < .3)
-      {
-         int m = M;
-         e = car(q);
-         if (e < d)
-            d = e;
-         else
-            M = m;
-      }
-      else
-         d = min(d, e);
-   }
    return d;
 }
 
@@ -249,14 +226,12 @@ vec3 shade(vec3 p, vec3 r, float t, int m, vec3 n, float ao, out float k, bool f
 {
    vec3 q = p;
    q.x -= bend(p.z);
-   float zz = p.z + CZ, far = smoothstep(3., 25., t), ro = .6, f0 = .03, x = abs(q.x);
+   float zz = p.z + CZ, far = smoothstep(3., 25., t), cx = sign(q.x) * CX, ro = .6, f0 = .03, x = abs(q.x);
    k = 0.;
    if (m == 6)
       return WARM * 22.;
    if (m == 8)
       return vec3(9., 10., 12.);
-   if (m == 22)
-      return vec3(4., .045, .03);
    if (m == 9)
    {
       vec2 u = vec2(abs(mod(zz, 45.) - 12.), q.y - 2.5);
@@ -264,7 +239,7 @@ vec3 shade(vec3 p, vec3 r, float t, int m, vec3 n, float ao, out float k, bool f
    }
    if (m == 7)
    {
-      float k = tailLight(vec2(abs(q.x - CX), q.y));
+      float k = tailLight(vec2(abs(q.x - cx), q.y));
       return vec3(4., .045, .03) * (.035 + 1.5 * smoothstep(.060, .025, abs(k + .27)) + .25 * smoothstep(-.35, -.6, k) +
                                     1.2 * smoothstep(0.005, .0025, abs(q.y - .828)) * step(k, -.45));
    }
@@ -293,7 +268,7 @@ vec3 shade(vec3 p, vec3 r, float t, int m, vec3 n, float ao, out float k, bool f
       f0 = .03;
    }
    if (m == 2)
-      a = vec3(.80, .17, .008), ro = .02, f0 = .07;
+      a = q.x < 0. ? vec3(.02, .05, .13) : vec3(.80, .17, .008), ro = .02, f0 = .07;
    if (m == 3)
       a = vec3(.004), ro = 0., f0 = .07;
    if (m == 13)
@@ -321,8 +296,8 @@ vec3 shade(vec3 p, vec3 r, float t, int m, vec3 n, float ao, out float k, bool f
    if (m == 10)
       a = vec3(0.3), ro = .35, f0 = .35;
    if (m == 12)
-      a = q.x < CX - .225 ? vec3(.01, .05, .4)
-                          : vec3(.7 - .68 * textureLod(NAME,
+      a = q.x < cx - .225 ? vec3(.01, .05, .4)
+                          : vec3(.7 - (q.x < 0. ? 0. : .68) * textureLod(NAME,
                                                        vec2((q.x - CX) * 2500. + 520., (q.y - .485) * 1330. + 226.) /
                                                            vec2(2048, 512),
                                                        log2(t))
@@ -438,7 +413,7 @@ void main()
             own = abs(p.z) < 2.7 && p.x - bend(p.z) > 0. && (m > 1 && m != 6 && m != 9 && m != 11 && (m != 10 || p.y < 1.6));
          }
          vec3 n = nor(p, t);
-         bool lit = m > 5 && m < 10 || m > 21;
+         bool lit = m > 5 && m < 10;
          float ao = lit ? 1. : b == 2 ? 1. : hollow ? .45 : occ(p, n, j);
          vec3 e = shade(p, r, t, m, n, ao, k, b == 0);
          if (b == 2)

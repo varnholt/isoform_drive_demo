@@ -3,6 +3,7 @@
 // the left one is its mirror image. "d" collects the distance; U(d, distance, material) adds a part.
 int M; // material of the nearest part, see docs/how-it-works.md
 float CZ; // car z
+bool other = false; // the overtaken car: the same model with a taller roof and without the rear wing
 bool hollow = false; // set once a ray has passed through a window: the cabin then has an inside
 
 float smx(float a, float b, float k)
@@ -87,6 +88,8 @@ float limb(vec3 p, vec3 b)
 float car(vec3 p)
 { // origin on the road under the middle, +z is forward
    float sx = p.x, gl = 1.;
+   if (other)
+      p.y -= .13 * smoothstep(.9, 1.45, p.y);
    p.x = abs(p.x);
    float z = p.z, x = p.x, y = p.y, d = 1e9, e, g, f = clamp((z + 2.4) / .4, .5, 11.5);
    int I = int(clamp(f, 1., 10.)), m = 2;
@@ -258,7 +261,8 @@ float car(vec3 p)
    e = bx(q + vec3(0, .03 * x * x - .12 * q.z - .5 * q.z * q.z, 0), vec3(1.0, .006, .14)) - .006;
    e = min(e, max(bx(q - vec3(1.02, -.015, -.01), vec3(.004, .062, .135)), dot(q.yz, vec2(-.80, .60)) - .075) - .004);
    e = min(e, bx(q - vec3(.39, -.10, .10 - .7 * q.y - 1.5 * q.y * q.y), vec3(.007, .11, .030)) - .003);
-   U(d, e * 0.8, 4);
+   if (!other)
+      U(d, e * 0.8, 4);
    // three blades follow the bumper's surface and sweep up towards the wheel
    e = y - .345 - 1.0 * pow(max(2.17 - z, 0.), 2.);
    e = abs(e - .066 * clamp(round(e / .066), 0., 2.)) - .005;
